@@ -6,7 +6,8 @@ QuietPatch runs Windows maintenance and software updates with Administrator priv
 
 | Version | Supported | Notes |
 | :--- | :---: | :--- |
-| `1.1.x` | Yes | Hardened `Program Files` install, Machine `PATH`, tool-path verification, CI & SLSA provenance |
+| `1.2.x` | Yes | Universal release naming, verified one-line installers, hardened `Program Files` install, CI & SLSA provenance |
+| `1.1.x` | Previous supported | Upgrade to `1.2.x` recommended |
 | `< 1.1.0` | Upgrade recommended | Legacy `%LOCALAPPDATA%` install path is superseded by `v1.1.0` (run `install.cmd` to migrate automatically) |
 
 ## Security Architecture & Threat Model
@@ -75,6 +76,16 @@ Inside the extracted folder, run this command. **The output must be completely e
 ```powershell
 Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Invoke-RestMethod|Invoke-Expression|\biex\b|\birm\b|EncodedCommand|FromBase64String|DownloadString|DownloadFile|Net\.WebClient|Start-BitsTransfer'
 ```
+
+## VirusTotal & Sandbox Behavior Notes
+
+QuietPatch release archives are clean (`0` vendor detections). Automated dynamic sandboxes (such as CAPE Sandbox and Zenbox on VirusTotal) execute submitted ZIP files inside a temporary folder and log routine Windows maintenance activity. The following sandbox indicators are expected behavior for an unattended PowerShell updater:
+
+- **Execution from `Temp\` & `Sysnative`:** Sandboxes unpack and run ZIP contents directly from `AppData\Local\Temp\`, often from a 32-bit harness process.
+- **WMI / CIM calls:** Used for Microsoft Defender status/signature checks and triggering the native Microsoft Store background scan (`MDM_EnterpriseModernAppManagement_AppManagement01.UpdateScanMethod`).
+- **DNS lookup to `registry.npmjs.org`:** Triggered by `npm outdated -g --parseable` when checking global npm packages in user-space.
+- **`-ExecutionPolicy` flags:** `.cmd` wrappers use `-ExecutionPolicy Bypass` so manually downloaded ZIP archives (which carry a `Zone.Identifier` Mark-of-the-Web stream) can launch after Explorer extraction. Internal self-elevation and the Scheduled Task use `-ExecutionPolicy RemoteSigned` whenever no `Zone.Identifier` stream is present.
+- **Unsigned PowerShell scripts:** QuietPatch ships plain-text scripts without a commercial Authenticode certificate (see the SignPath.io roadmap below).
 
 ## Authenticode Code Signing Roadmap
 

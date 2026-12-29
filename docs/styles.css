@@ -2395,7 +2395,7 @@ html[lang="fa"] .hero__lead {
   bottom: 22px;
   inset-inline-start: 7px;
   width: 2px;
-  background: linear-gradient(180deg, #22c55e 0%, #8ce831 35%, var(--border-strong) 72%);
+  background: linear-gradient(180deg, #22c55e 0%, #8ce831 52%, var(--border-strong) 82%);
   border-radius: 99px;
 }
 

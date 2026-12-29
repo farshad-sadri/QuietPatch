@@ -10,7 +10,16 @@ param(
 
 $ErrorActionPreference = 'Continue'
 $systemPowerShell = Join-Path -Path $env:SystemRoot -ChildPath 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$installDir = Join-Path -Path $env:ProgramFiles -ChildPath 'QuietPatch'
+$nativeProgramFiles = if ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }
+$installDir = Join-Path -Path $nativeProgramFiles -ChildPath 'QuietPatch'
+$installDirsToRemove = @($installDir)
+$programFilesX86 = ${env:ProgramFiles(x86)}
+if ($programFilesX86) {
+    $x86InstallDir = Join-Path -Path $programFilesX86 -ChildPath 'QuietPatch'
+    if ($x86InstallDir -ine $installDir) {
+        $installDirsToRemove += $x86InstallDir
+    }
+}
 
 function Test-IsAdmin {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -20,9 +29,11 @@ function Test-IsAdmin {
 
 if (-not (Test-IsAdmin)) {
     Write-Host 'Requesting Administrator permission once to uninstall QuietPatch...' -ForegroundColor Yellow
+    $hasMotw = $null -ne (Get-Item -LiteralPath $PSCommandPath -Stream 'Zone.Identifier' -ErrorAction SilentlyContinue)
+    $execPolicy = if ($hasMotw) { 'Bypass' } else { 'RemoteSigned' }
     $elevateArgs = @(
         '-NoProfile',
-        '-ExecutionPolicy', 'Bypass',
+        '-ExecutionPolicy', $execPolicy,
         '-File', "`"$PSCommandPath`"",
         '-UserDataDir', "`"$UserDataDir`""
     )
@@ -46,15 +57,15 @@ if ($taskExists) {
     Write-Host '[OK] Removed Scheduled Task "QuietPatch".' -ForegroundColor Green
 }
 
-# 2. Remove installDir from Machine PATH (case-insensitive)
+# 2. Remove installDir (and any WOW64 x86 folder) from Machine PATH (case-insensitive)
 $currentMachinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
 if ($currentMachinePath) {
-    $normalizedInstallDir = $installDir.TrimEnd('\')
+    $normalizedInstallDirs = @($installDirsToRemove | ForEach-Object { $_.TrimEnd('\') })
     $machineParts = @($currentMachinePath -split ';' | Where-Object { $_ -ne '' })
-    $filteredMachine = @($machineParts | Where-Object { $_.TrimEnd('\') -ine $normalizedInstallDir })
+    $filteredMachine = @($machineParts | Where-Object { $normalizedInstallDirs -notcontains $_.TrimEnd('\') })
     if ($filteredMachine.Count -ne $machineParts.Count) {
         [Environment]::SetEnvironmentVariable('Path', ($filteredMachine -join ';'), 'Machine')
-        Write-Host "[OK] Removed from Machine PATH: $installDir" -ForegroundColor Green
+        Write-Host '[OK] Removed QuietPatch entries from Machine PATH.' -ForegroundColor Green
     }
 }
 
@@ -70,10 +81,12 @@ if ($currentUserPath) {
     }
 }
 
-# 4. Remove protected install folder and user data folder
-if (Test-Path -LiteralPath $installDir) {
-    Remove-Item -LiteralPath $installDir -Recurse -Force -ErrorAction SilentlyContinue
-    Write-Host "[OK] Removed folder: $installDir" -ForegroundColor Green
+# 4. Remove protected install folder(s) and user data folder
+foreach ($dir in $installDirsToRemove) {
+    if (Test-Path -LiteralPath $dir) {
+        Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+        Write-Host "[OK] Removed folder: $dir" -ForegroundColor Green
+    }
 }
 
 if (Test-Path -LiteralPath $UserDataDir) {

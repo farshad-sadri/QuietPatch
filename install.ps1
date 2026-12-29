@@ -24,7 +24,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $quietPatchVersion = '1.2.0'
 $systemPowerShell = Join-Path -Path $env:SystemRoot -ChildPath 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$installDir = Join-Path -Path $env:ProgramFiles -ChildPath 'QuietPatch'
+$nativeProgramFiles = if ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }
+$installDir = Join-Path -Path $nativeProgramFiles -ChildPath 'QuietPatch'
 
 function Test-IsAdmin {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -49,7 +50,7 @@ function Register-QuietPatchTask {
     }
 
     if ($PSCmdlet.ShouldProcess('QuietPatch', 'Register Scheduled Task')) {
-        $action = New-ScheduledTaskAction -Execute $PowerShellPath -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$targetScript`""
+        $action = New-ScheduledTaskAction -Execute $PowerShellPath -Argument "-NoProfile -ExecutionPolicy RemoteSigned -File `"$targetScript`""
         $trigger = New-ScheduledTaskTrigger -Daily -At 3:00AM
         $principal = New-ScheduledTaskPrincipal -UserId $TaskUser -LogonType Interactive -RunLevel Highest
         Register-ScheduledTask -TaskName 'QuietPatch' -Action $action -Trigger $trigger -Principal $principal -Force | Out-Null
@@ -60,9 +61,11 @@ function Register-QuietPatchTask {
 # Elevate once at the start so files go into tamper-protected Program Files
 if (-not (Test-IsAdmin)) {
     Write-Host 'Requesting Administrator permission once to install QuietPatch safely into Program Files...' -ForegroundColor Yellow
+    $hasMotw = $null -ne (Get-Item -LiteralPath $PSCommandPath -Stream 'Zone.Identifier' -ErrorAction SilentlyContinue)
+    $execPolicy = if ($hasMotw) { 'Bypass' } else { 'RemoteSigned' }
     $elevateArgs = @(
         '-NoProfile',
-        '-ExecutionPolicy', 'Bypass',
+        '-ExecutionPolicy', $execPolicy,
         '-File', "`"$PSCommandPath`"",
         '-TargetUser', "`"$TargetUser`"",
         '-UserDataDir', "`"$UserDataDir`""

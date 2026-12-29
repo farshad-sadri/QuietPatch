@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **WOW64 native `Program Files` resolution**: `install.ps1`, `uninstall.ps1`, and `qpatch.ps1` now resolve `$env:ProgramW6432` (falling back to `$env:ProgramFiles`) so launching from a 32-bit process on 64-bit Windows never redirects installs, `Resolve-SafeWinget`, `Test-IsProtectedPath`, `Restore-ClosedApp`, or `WSL2` checks to `Program Files (x86)`. `uninstall.ps1` also cleans up any accidental `Program Files (x86)\QuietPatch` folder and matching Machine `PATH` entry.
+- **Hardened VirusTotal release upload (`.github/workflows/release.yml`)**: Added `--fail`, explicit `;filename=$zipName` on the multipart upload, and JSON `.data.id` validation so API errors are caught and VirusTotal records the release archive filename properly.
+
+### Changed
+- **Tightened `-ExecutionPolicy` handling**: The Scheduled Task in `install.ps1` now uses `-ExecutionPolicy RemoteSigned`, and internal self-elevation in `install.ps1`, `uninstall.ps1`, and `qpatch.ps1` uses `RemoteSigned` whenever the script has no `Zone.Identifier` Mark-of-the-Web stream (falling back to `Bypass` only when blocked).
+- **Updated `SECURITY.md`**: Updated the Supported Versions table for `1.2.x` and added a VirusTotal & Sandbox Behavior Notes section.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added

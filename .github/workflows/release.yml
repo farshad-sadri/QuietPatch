@@ -164,9 +164,19 @@ jobs:
           }
 
           $zipPath = $env:ZIP_PATH
+          $zipName = Split-Path -Path $zipPath -Leaf
           $zipSha = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
-          $vtResponse = & curl.exe -sS --request POST --url 'https://www.virustotal.com/api/v3/files' --header "x-apikey: $env:VT_API_KEY" --form "file=@$zipPath"
+          $vtResponse = & curl.exe -fsS --request POST --url 'https://www.virustotal.com/api/v3/files' --header "x-apikey: $env:VT_API_KEY" --form "file=@$zipPath;filename=$zipName"
+          $vtId = $null
           if ($LASTEXITCODE -eq 0 -and $vtResponse) {
+            try {
+              $vtJson = $vtResponse | ConvertFrom-Json
+              $vtId = $vtJson.data.id
+            } catch {
+              $null = $_
+            }
+          }
+          if ($vtId) {
             $vtUrl = "https://www.virustotal.com/gui/file/$zipSha"
             "VT_NOTE=VirusTotal report: $vtUrl" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
             Write-Host "Uploaded to VirusTotal. Report: $vtUrl" -ForegroundColor Green

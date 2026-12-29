@@ -57,6 +57,7 @@ if ($Version) {
 }
 
 $ErrorActionPreference = 'Continue'
+$script:NativeProgramFiles = if ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }
 
 function Test-IsAdmin {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -160,6 +161,7 @@ function Test-IsProtectedPath {
 
     $protectedRoots = @()
     if ($env:SystemRoot) { $protectedRoots += $env:SystemRoot }
+    if ($env:ProgramW6432) { $protectedRoots += $env:ProgramW6432 }
     if ($env:ProgramFiles) { $protectedRoots += $env:ProgramFiles }
     $programFilesX86 = ${env:ProgramFiles(x86)}
     if ($programFilesX86) { $protectedRoots += $programFilesX86 }
@@ -229,8 +231,8 @@ function Resolve-SafeWinget {
         }
     }
 
-    if ($env:ProgramFiles) {
-        $pkgPattern = Join-Path -Path $env:ProgramFiles -ChildPath 'WindowsApps\Microsoft.DesktopAppInstaller_*\winget.exe'
+    if ($script:NativeProgramFiles) {
+        $pkgPattern = Join-Path -Path $script:NativeProgramFiles -ChildPath 'WindowsApps\Microsoft.DesktopAppInstaller_*\winget.exe'
         try {
             $found = Get-ChildItem -Path $pkgPattern -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($found -and $found.FullName) {
@@ -414,9 +416,11 @@ if (-not (Test-IsAdmin) -and -not $NoElevate -and -not $ElevatedChild) {
     }
 
     Write-Host "`nElevating once to Administrator to avoid repeated UAC prompts..." -ForegroundColor Yellow
+    $hasMotw = $null -ne (Get-Item -LiteralPath $PSCommandPath -Stream 'Zone.Identifier' -ErrorAction SilentlyContinue)
+    $execPolicy = if ($hasMotw) { 'Bypass' } else { 'RemoteSigned' }
     $argList = @(
         '-NoProfile',
-        '-ExecutionPolicy', 'Bypass',
+        '-ExecutionPolicy', $execPolicy,
         '-File', "`"$PSCommandPath`"",
         '-ElevatedChild',
         '-SkipUserTools'
@@ -518,7 +522,7 @@ function Restore-ClosedApp {
         }
 
         try {
-            if ($app.Path -like "$env:ProgramFiles\WindowsApps\*") {
+            if ($app.Path -like "$script:NativeProgramFiles\WindowsApps\*" -or ($env:ProgramFiles -and $app.Path -like "$env:ProgramFiles\WindowsApps\*")) {
                 if (-not $startApps) { $startApps = Get-StartApps -ErrorAction SilentlyContinue }
                 if (-not $appxPkgs) { $appxPkgs = Get-AppxPackage -ErrorAction SilentlyContinue }
 
@@ -1009,8 +1013,8 @@ Write-StepHeader -Name $stepName
 $sw = [Diagnostics.Stopwatch]::StartNew()
 try {
     $wslPath = Resolve-SafeSystemTool -RelativePath 'System32\wsl.exe'
-    if (-not $wslPath -and $env:ProgramFiles) {
-        $pfWsl = Join-Path -Path $env:ProgramFiles -ChildPath 'WSL\wsl.exe'
+    if (-not $wslPath -and $script:NativeProgramFiles) {
+        $pfWsl = Join-Path -Path $script:NativeProgramFiles -ChildPath 'WSL\wsl.exe'
         if (Test-Path -LiteralPath $pfWsl -PathType Leaf) {
             $wslPath = $pfWsl
         }
