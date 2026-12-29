@@ -31,7 +31,7 @@ jobs:
           Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Force -SkipPublisherCheck
 
       - name: Run security and quality checks
-        shell: powershell
+        shell: pwsh
         env:
           EVENT_NAME: ${{ github.event_name }}
           REF_NAME: ${{ github.ref_name }}
@@ -149,7 +149,7 @@ jobs:
           "SUMS_PATH=$sumsPath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@173725a1209d09b31e93730fe7f1ff3ec2cae742 # v2.2.0
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3.0.0
         with:
           subject-path: |
             dist/QuietPatch-*.zip

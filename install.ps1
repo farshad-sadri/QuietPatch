@@ -22,7 +22,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$quietPatchVersion = '1.1.0'
+$quietPatchVersion = '1.1.1'
 $systemPowerShell = Join-Path -Path $env:SystemRoot -ChildPath 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $installDir = Join-Path -Path $env:ProgramFiles -ChildPath 'QuietPatch'
 

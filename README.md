@@ -3,7 +3,7 @@
   <p><strong>English</strong> | <a href="README.fa.md">فارسی (Persian)</a></p>
 </div>
 
-![Version](https://img.shields.io/badge/version-1.1.0-131e29)
+![Version](https://img.shields.io/badge/version-1.1.1-131e29)
 [![Security CI](https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml/badge.svg)](https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/farshad-sadri/QuietPatch/badge)](https://scorecard.dev/viewer/?uri=github.com/farshad-sadri/QuietPatch)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%26%20Linux%20(Soon)-131e29?logo=windows&logoColor=8ce831)
@@ -80,7 +80,7 @@ QuietPatch is designed to grow into a multi-platform updater — Windows is read
 
 | Platform | Status | Update Sources | Download |
 | :--- | :---: | :--- | :--- |
-| **Windows (10 / 11)** | ✅ Ready (`v1.1.0`) | Windows Update, Defender, WinGet, MS Store, Chocolatey, Scoop, WSL2, Dev Tools | [Releases](https://github.com/farshad-sadri/QuietPatch/releases) · [Download Source ZIP](https://github.com/farshad-sadri/QuietPatch/archive/refs/heads/main.zip) |
+| **Windows (10 / 11)** | ✅ Ready (`v1.1.1`) | Windows Update, Defender, WinGet, MS Store, Chocolatey, Scoop, WSL2, Dev Tools | [Releases](https://github.com/farshad-sadri/QuietPatch/releases) · [Download Source ZIP](https://github.com/farshad-sadri/QuietPatch/archive/refs/heads/main.zip) |
 | **macOS (Apple Silicon & Intel)** | 🚧 Coming Soon | `softwareupdate`, Homebrew, Mac App Store (`mas`), Dev Tools | *Planned* |
 | **Linux (Ubuntu / Debian / Fedora / Arch)** | 🚧 Coming Soon | `apt` / `dnf` / `pacman`, Flatpak, Snap, `fwupd`, Dev Tools | *Planned* |
 
@@ -149,7 +149,7 @@ Adobe
 | `qpatch` | `-IncludeUnknown` | Passes `--include-unknown` to `winget upgrade` (exclusions still enforced) |
 | `qpatch` | `-NoPause` *(alias: `-AutoClose`)* | Exits immediately when finished without waiting for Enter |
 | `qpatch` | `-NoElevate` | Runs without requesting Administrator privileges (skips Windows Update) |
-| `qpatch` | `-Version` | Prints the installed QuietPatch version (`QuietPatch v1.1.0`) and exits |
+| `qpatch` | `-Version` | Prints the installed QuietPatch version (`QuietPatch v1.1.1`) and exits |
 | `install.ps1` | `-SkipTask` | Installs files and updates `PATH` without prompting for the Scheduled Task |
 | `install.ps1` | `-NoPause` | Closes automatically after installation finishes |
 | `uninstall.ps1` | `-NoPause` | Closes automatically after uninstallation finishes |
@@ -180,7 +180,7 @@ Adobe
 | `SECURITY.md` | Security policy, threat model, release verification guide, and private vulnerability reporting |
 | `PSScriptAnalyzerSettings.psd1` | Microsoft PSScriptAnalyzer configuration used by CI |
 | `.github/workflows/` | SHA-pinned `security-ci.yml`, `scorecard.yml`, and `release.yml` pipelines |
-| `VERSION` / `CHANGELOG.md` | Current release number (`1.1.0`) and Keep a Changelog history |
+| `VERSION` / `CHANGELOG.md` | Current release number (`1.1.1`) and Keep a Changelog history |
 
 - **OS:** Windows 10 or Windows 11
 - **Shell:** Windows PowerShell 5.1+ (built into Windows)
@@ -212,13 +212,13 @@ Full threat model, architecture details, and vulnerability reporting instruction
 1. **Verify SLSA build provenance (GitHub CLI):**
 
 ```powershell
-gh attestation verify QuietPatch-v1.1.0.zip --repo farshad-sadri/QuietPatch
+gh attestation verify QuietPatch-v1.1.1.zip --repo farshad-sadri/QuietPatch
 ```
 
 2. **Verify SHA-256 checksums against `SHA256SUMS.txt`:**
 
 ```powershell
-Get-FileHash .\QuietPatch-v1.1.0.zip -Algorithm SHA256
+Get-FileHash .\QuietPatch-v1.1.1.zip -Algorithm SHA256
 Get-FileHash .\*.ps1, .\*.cmd -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```

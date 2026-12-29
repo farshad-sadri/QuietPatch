@@ -6,7 +6,7 @@
   <p><a href="README.md">English</a> | <strong>فارسی</strong></p>
 </div>
 
-![Version](https://img.shields.io/badge/version-1.1.0-131e29)
+![Version](https://img.shields.io/badge/version-1.1.1-131e29)
 [![Security CI](https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml/badge.svg)](https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/farshad-sadri/QuietPatch/badge)](https://scorecard.dev/viewer/?uri=github.com/farshad-sadri/QuietPatch)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%26%20Linux%20(Soon)-131e29?logo=windows&logoColor=8ce831)
@@ -83,7 +83,7 @@
 
 | سیستم‌عامل | وضعیت | منابع آپدیت | لینک دانلود |
 | :--- | :---: | :--- | :--- |
-| **Windows (10 / 11)** | ✅ آماده (`v1.1.0`) | Windows Update، Defender، WinGet، MS Store، Chocolatey، Scoop، WSL2، ابزارهای توسعه | [انتشارها (Releases)](https://github.com/farshad-sadri/QuietPatch/releases) · [دانلود سورس ZIP](https://github.com/farshad-sadri/QuietPatch/archive/refs/heads/main.zip) |
+| **Windows (10 / 11)** | ✅ آماده (`v1.1.1`) | Windows Update، Defender، WinGet، MS Store، Chocolatey، Scoop، WSL2، ابزارهای توسعه | [انتشارها (Releases)](https://github.com/farshad-sadri/QuietPatch/releases) · [دانلود سورس ZIP](https://github.com/farshad-sadri/QuietPatch/archive/refs/heads/main.zip) |
 | **macOS (Apple Silicon & Intel)** | 🚧 به‌زودی | `softwareupdate`، Homebrew، Mac App Store (`mas`)، ابزارهای توسعه | *در دست برنامه‌ریزی* |
 | **Linux (Ubuntu / Debian / Fedora / Arch)** | 🚧 به‌زودی | `apt` / `dnf` / `pacman`، Flatpak، Snap، `fwupd`، ابزارهای توسعه | *در دست برنامه‌ریزی* |
 
@@ -152,7 +152,7 @@ Adobe
 | `qpatch` | `-IncludeUnknown` | ارسال `--include-unknown` به `winget upgrade` (با حفظ کامل `exclusions.txt`) |
 | `qpatch` | `-NoPause` *(نام مستعار: `-AutoClose`)* | خروج فوری در پایان بدون منتظر ماندن برای Enter |
 | `qpatch` | `-NoElevate` | اجرا بدون درخواست دسترسی Administrator (مرحله Windows Update رد می‌شود) |
-| `qpatch` | `-Version` | نمایش نسخه نصب‌شده (`QuietPatch v1.1.0`) و خروج |
+| `qpatch` | `-Version` | نمایش نسخه نصب‌شده (`QuietPatch v1.1.1`) و خروج |
 | `install.ps1` | `-SkipTask` | نصب فایل‌ها و تنظیم `PATH` بدون پرسیدن درباره ساخت تسک زمان‌بندی‌شده |
 | `install.ps1` | `-NoPause` | بسته‌شدن خودکار پنجره بعد از اتمام نصب |
 | `uninstall.ps1` | `-NoPause` | بسته‌شدن خودکار پنجره بعد از اتمام حذف |
@@ -181,7 +181,7 @@ Adobe
 | `SECURITY.md` | سند کامل سیاست امنیتی، مدل تهدید، نحوه راستی‌آزمایی و گزارش آسیب‌پذیری |
 | `PSScriptAnalyzerSettings.psd1` | تنظیمات تحلیل ایستای خودکار مایکروسافت (PSScriptAnalyzer) |
 | `.github/workflows/` | پایپ‌لاین‌های `security-ci.yml`، `scorecard.yml` و `release.yml` (با پین کردن commit SHA) |
-| `VERSION` / `CHANGELOG.md` | شماره نسخه فعلی (`1.1.0`) و تاریخچه تغییرات |
+| `VERSION` / `CHANGELOG.md` | شماره نسخه فعلی (`1.1.1`) و تاریخچه تغییرات |
 
 - **سیستم‌عامل:** ویندوز ۱۰ یا ۱۱
 - **محیط اجرا:** Windows PowerShell 5.1 یا بالاتر (به‌صورت پیش‌فرض روی ویندوز)
@@ -213,13 +213,13 @@ Adobe
 ۱. **تأیید اصالت ساخت (SLSA Provenance با GitHub CLI):**
 
 ```powershell
-gh attestation verify QuietPatch-v1.1.0.zip --repo farshad-sadri/QuietPatch
+gh attestation verify QuietPatch-v1.1.1.zip --repo farshad-sadri/QuietPatch
 ```
 
 ۲. **مقایسه هش SHA-256 با فایل `SHA256SUMS.txt`:**
 
 ```powershell
-Get-FileHash .\QuietPatch-v1.1.0.zip -Algorithm SHA256
+Get-FileHash .\QuietPatch-v1.1.1.zip -Algorithm SHA256
 Get-FileHash .\*.ps1, .\*.cmd -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
