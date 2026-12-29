@@ -1,0 +1,6 @@
+# QuietPatch Exclusions
+# Add package names or IDs (one per line) that should NEVER be updated.
+# Lines starting with # are ignored.
+# Example:
+# ACDSee
+# Adobe
