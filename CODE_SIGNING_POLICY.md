@@ -46,7 +46,7 @@ Release archives (`QuietPatch-Windows-Universal-v<version>.zip`) contain the fol
 
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
-QuietPatch collects zero telemetry, contains no analytics or tracking, and requires no accounts. During automated CI release builds, only build provenance metadata and the release PowerShell scripts (`install.ps1`, `qpatch.ps1`, `uninstall.ps1`) are transmitted to SignPath.io for code signing.
+QuietPatch collects zero telemetry, contains no analytics or tracking, and requires no accounts. During automated CI release builds, only build provenance metadata and the release PowerShell scripts (`install.ps1`, `qpatch.ps1`, `uninstall.ps1`) are transmitted to SignPath.io for code signing. See the full [Privacy Policy](PRIVACY.md) for details.
 
 ## How to Verify Signed Releases
 
