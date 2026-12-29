@@ -868,161 +868,186 @@ Get-Content .\SHA256SUMS.txt</code>
 
           <ol class="pipeline-timeline">
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-                <span class="pipeline-node__step">1</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="pipe_1_title">Microsoft Defender</h3>
-                <p data-i18n="pipe_1_desc">Updates antivirus definitions via Update-MpSignature and compares signature versions before and after</p>
+              <span class="pipeline-node__num" aria-hidden="true">1</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- Microsoft Defender shield -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="4" y1="11" x2="20" y2="11"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="pipe_1_title">Microsoft Defender</h3>
+                  <p data-i18n="pipe_1_desc">Updates antivirus definitions via Update-MpSignature and compares signature versions before and after</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-                <span class="pipeline-node__step">2</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="pipe_2_title">WinGet &amp; MS Store</h3>
-                <p data-i18n="pipe_2_desc">Validates the official winget.exe App Execution Alias, applies blocking pins for exclusions, and falls back per-package if needed</p>
+              <span class="pipeline-node__num" aria-hidden="true">2</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- WinGet package CLI -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="pipe_2_title">WinGet &amp; MS Store</h3>
+                  <p data-i18n="pipe_2_desc">Validates the official winget.exe App Execution Alias, applies blocking pins for exclusions, and falls back per-package if needed</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-                <span class="pipeline-node__step">3</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="pipe_3_title">Store Background Scan</h3>
-                <p data-i18n="pipe_3_desc">Triggers Microsoft Store’s native asynchronous inbox-app updater via CIM UpdateScanMethod</p>
+              <span class="pipeline-node__num" aria-hidden="true">3</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- Microsoft Store bag with 4-pane grid -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7V5a4 4 0 0 1 8 0v2"/><rect x="3" y="7" width="18" height="14" rx="2"/><rect x="8" y="11" width="3" height="3" fill="currentColor" stroke="none"/><rect x="13" y="11" width="3" height="3" fill="currentColor" stroke="none"/><rect x="8" y="15.5" width="3" height="3" fill="currentColor" stroke="none"/><rect x="13" y="15.5" width="3" height="3" fill="currentColor" stroke="none"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="pipe_3_title">Store Background Scan</h3>
+                  <p data-i18n="pipe_3_desc">Triggers Microsoft Store’s native asynchronous inbox-app updater via CIM UpdateScanMethod</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/></svg>
-                <span class="pipeline-node__step">4</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="pipe_4_title">Chocolatey</h3>
-                <p data-i18n="pipe_4_desc">Runs only when installed — while elevated, verifies admin-only directory ACLs before upgrading packages</p>
+              <span class="pipeline-node__num" aria-hidden="true">4</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- Chocolatey bar grid -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="pipe_4_title">Chocolatey</h3>
+                  <p data-i18n="pipe_4_desc">Runs only when installed — while elevated, verifies admin-only directory ACLs before upgrading packages</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                <span class="pipeline-node__step">5</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="pipe_5_title">WSL2 Kernel</h3>
-                <p data-i18n="pipe_5_desc">Invokes wsl.exe from an explicit Windows system path and skips safely when WSL isn’t enabled</p>
+              <span class="pipeline-node__num" aria-hidden="true">5</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- WSL2 terminal window -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><polyline points="6.5 9.5 10 12.5 6.5 15.5"/><line x1="12.5" y1="15.5" x2="17" y2="15.5"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="pipe_5_title">WSL2 Kernel</h3>
+                  <p data-i18n="pipe_5_desc">Invokes wsl.exe from an explicit Windows system path and skips safely when WSL isn’t enabled</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                <span class="pipeline-node__step">6</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="pipe_6_title">Developer Tools</h3>
-                <p data-i18n="pipe_6_desc">pip, global npm, .NET tools, and VS Code extensions — user-writable tools run safely before UAC elevation</p>
+              <span class="pipeline-node__num" aria-hidden="true">6</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- Developer tools code brackets -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="pipe_6_title">Developer Tools</h3>
+                  <p data-i18n="pipe_6_desc">pip, global npm, .NET tools, and VS Code extensions — user-writable tools run safely before UAC elevation</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-                <span class="pipeline-node__step">7</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="pipe_7_title">Windows Security &amp; OS</h3>
-                <p data-i18n="pipe_7_desc">Uses the native WUA COM API to install software updates one by one, logging RebootRequired without forcing restarts</p>
+              <span class="pipeline-node__num" aria-hidden="true">7</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- Windows 4-pane logo -->
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 4.8 11 3.5v7.8H2.5V4.8zm9.5-1.5L21.5 2v9.3H12V3.3zM2.5 12.7H11v7.8l-8.5-1.3v-6.5zm9.5 0h9.5V22L12 20.6v-7.9z"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="pipe_7_title">Windows Security &amp; OS</h3>
+                  <p data-i18n="pipe_7_desc">Uses the native WUA COM API to install software updates one by one, logging RebootRequired without forcing restarts</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/><path d="m9 15 3-3 3 3"/></svg>
-                <span class="pipeline-node__step">8</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="pipe_8_title">Reopen Closed Apps</h3>
-                <p data-i18n="pipe_8_desc">Restores desktop and Store GUI apps that were closed during updating, in normal non-elevated user context</p>
+              <span class="pipeline-node__num" aria-hidden="true">8</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- Restore overlapping desktop app windows -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/><line x1="3" y1="11" x2="17" y2="11"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="pipe_8_title">Reopen Closed Apps</h3>
+                  <p data-i18n="pipe_8_desc">Restores desktop and Store GUI apps that were closed during updating, in normal non-elevated user context</p>
+                </div>
               </div>
             </li>
           </ol>
 
-          <div class="accordions">
-            <details class="accordion">
-              <summary>
-                <span data-i18n="acc_flags_title">CLI Flags Reference</span>
-                <svg class="accordion__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-              </summary>
-              <div class="accordion__content">
-                <div class="table-wrap">
-                  <table class="tech-table">
-                    <thead>
-                      <tr>
-                        <th data-i18n="acc_flags_col1">Command / Script</th>
-                        <th data-i18n="acc_flags_col2">Flag</th>
-                        <th data-i18n="acc_flags_col3">What it does</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr><td><code>qpatch</code></td><td><code>-SkipWindowsUpdate</code></td><td data-i18n="flag_1">Skips Step 7 (Windows OS updates) for a faster app-only sweep</td></tr>
-                      <tr><td><code>qpatch</code></td><td><code>-IncludeUnknown</code></td><td data-i18n="flag_2">Passes --include-unknown to WinGet (exclusions remain enforced)</td></tr>
-                      <tr><td><code>qpatch</code></td><td><code>-NoPause</code></td><td data-i18n="flag_3">Exits immediately without waiting for Enter (alias: -AutoClose)</td></tr>
-                      <tr><td><code>qpatch</code></td><td><code>-NoElevate</code></td><td data-i18n="flag_4">Runs without Administrator elevation (skips Windows Update)</td></tr>
-                      <tr><td><code>qpatch</code></td><td><code>-Version</code></td><td data-i18n="flag_5">Prints the installed QuietPatch version and exits</td></tr>
-                      <tr><td><code>install.ps1</code></td><td><code>-SkipTask</code></td><td data-i18n="flag_6">Installs files and Machine PATH without prompting for the scheduled task</td></tr>
-                      <tr><td><code>install.ps1</code> / <code>uninstall.ps1</code></td><td><code>-NoPause</code></td><td data-i18n="flag_7">Closes automatically after install or uninstall completes</td></tr>
-                    </tbody>
-                  </table>
+          <!-- Always-visible Technical Cards (no hidden accordions) -->
+          <div class="tech-cards">
+            <article class="tech-card tech-card--wide magic-spotlight">
+              <div class="tech-card__head">
+                <span class="tech-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                </span>
+                <h3 data-i18n="acc_flags_title">CLI Flags Reference</h3>
+              </div>
+              <div class="table-wrap">
+                <table class="tech-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="acc_flags_col1">Command / Script</th>
+                      <th data-i18n="acc_flags_col2">Flag</th>
+                      <th data-i18n="acc_flags_col3">What it does</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>qpatch</code></td><td><code>-SkipWindowsUpdate</code></td><td data-i18n="flag_1">Skips Step 7 (Windows OS updates) for a faster app-only sweep</td></tr>
+                    <tr><td><code>qpatch</code></td><td><code>-IncludeUnknown</code></td><td data-i18n="flag_2">Passes --include-unknown to WinGet (exclusions remain enforced)</td></tr>
+                    <tr><td><code>qpatch</code></td><td><code>-NoPause</code></td><td data-i18n="flag_3">Exits immediately without waiting for Enter (alias: -AutoClose)</td></tr>
+                    <tr><td><code>qpatch</code></td><td><code>-NoElevate</code></td><td data-i18n="flag_4">Runs without Administrator elevation (skips Windows Update)</td></tr>
+                    <tr><td><code>qpatch</code></td><td><code>-Version</code></td><td data-i18n="flag_5">Prints the installed QuietPatch version and exits</td></tr>
+                    <tr><td><code>install.ps1</code></td><td><code>-SkipTask</code></td><td data-i18n="flag_6">Installs files and Machine PATH without prompting for the scheduled task</td></tr>
+                    <tr><td><code>install.ps1</code> / <code>uninstall.ps1</code></td><td><code>-NoPause</code></td><td data-i18n="flag_7">Closes automatically after install or uninstall completes</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="tech-card magic-spotlight">
+              <div class="tech-card__head">
+                <span class="tech-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>
+                </span>
+                <h3 data-i18n="acc_excl_title">Exclusions &amp; Diff Logging</h3>
+              </div>
+              <p data-i18n="acc_excl_p1">
+                Add app names or package IDs (one per line; lines starting with # are ignored) to %LOCALAPPDATA%\QuietPatch\exclusions.txt. QuietPatch applies blocking pins in WinGet and Chocolatey so those apps stay on the version you chose — and reinstalls always preserve your exclusions file
+              </p>
+              <p data-i18n="acc_excl_p2">
+                Logs are saved to %LOCALAPPDATA%\QuietPatch\logs\quietpatch-YYYYMMDD-HHMMSS.log with clear tags like [UPDATED], [NOT UPDATED], [EXCLUDED], [PINNED], [SKIPPED - Security], and [FAILED]. The 40 most recent logs are kept automatically
+              </p>
+            </article>
+
+            <article class="tech-card magic-spotlight">
+              <div class="tech-card__head">
+                <span class="tech-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                </span>
+                <h3 data-i18n="acc_req_title">Requirements &amp; File Layout</h3>
+              </div>
+              <div class="req-grid">
+                <div class="req-item">
+                  <span data-i18n="req_os_label">Operating System</span>
+                  <strong data-i18n="req_os_val">Windows 10 or 11</strong>
+                </div>
+                <div class="req-item">
+                  <span data-i18n="req_shell_label">Runtime</span>
+                  <strong data-i18n="req_shell_val">PowerShell 5.1+ (built in)</strong>
+                </div>
+                <div class="req-item">
+                  <span data-i18n="req_deps_label">Dependencies</span>
+                  <strong data-i18n="req_deps_val">None (0 external installs)</strong>
+                </div>
+                <div class="req-item">
+                  <span data-i18n="req_lic_label">License</span>
+                  <strong data-i18n="req_lic_val">MIT Open Source</strong>
                 </div>
               </div>
-            </details>
-
-            <details class="accordion">
-              <summary>
-                <span data-i18n="acc_excl_title">Exclusions &amp; Diff Logging</span>
-                <svg class="accordion__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-              </summary>
-              <div class="accordion__content">
-                <p data-i18n="acc_excl_p1">
-                  Add app names or package IDs (one per line; lines starting with # are ignored) to %LOCALAPPDATA%\QuietPatch\exclusions.txt. QuietPatch applies blocking pins in WinGet and Chocolatey so those apps stay on the version you chose — and reinstalls always preserve your exclusions file
-                </p>
-                <p data-i18n="acc_excl_p2">
-                  Logs are saved to %LOCALAPPDATA%\QuietPatch\logs\quietpatch-YYYYMMDD-HHMMSS.log with clear tags like [UPDATED], [NOT UPDATED], [EXCLUDED], [PINNED], [SKIPPED - Security], and [FAILED]. The 40 most recent logs are kept automatically
-                </p>
-              </div>
-            </details>
-
-            <details class="accordion">
-              <summary>
-                <span data-i18n="acc_req_title">Requirements &amp; File Layout</span>
-                <svg class="accordion__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-              </summary>
-              <div class="accordion__content">
-                <div class="req-grid">
-                  <div class="req-item">
-                    <span data-i18n="req_os_label">Operating System</span>
-                    <strong data-i18n="req_os_val">Windows 10 or 11</strong>
-                  </div>
-                  <div class="req-item">
-                    <span data-i18n="req_shell_label">Runtime</span>
-                    <strong data-i18n="req_shell_val">PowerShell 5.1+ (built in)</strong>
-                  </div>
-                  <div class="req-item">
-                    <span data-i18n="req_deps_label">Dependencies</span>
-                    <strong data-i18n="req_deps_val">None (0 external installs)</strong>
-                  </div>
-                  <div class="req-item">
-                    <span data-i18n="req_lic_label">License</span>
-                    <strong data-i18n="req_lic_val">MIT Open Source</strong>
-                  </div>
-                </div>
-                <p data-i18n="acc_req_note">
-                  Core files: install.cmd / install.ps1 (hardened installer), qpatch.cmd / qpatch.ps1 (8-step updater), uninstall.cmd / uninstall.ps1 (complete cleanup), exclusions.txt, SECURITY.md, CHANGELOG.md, and SHA-pinned .github/workflows/
-                </p>
-              </div>
-            </details>
+              <p data-i18n="acc_req_note">
+                Core files: install.cmd / install.ps1 (hardened installer), qpatch.cmd / qpatch.ps1 (8-step updater), uninstall.cmd / uninstall.ps1 (complete cleanup), exclusions.txt, SECURITY.md, CHANGELOG.md, and SHA-pinned .github/workflows/
+              </p>
+            </article>
           </div>
         </div>
 
@@ -1032,53 +1057,68 @@ Get-Content .\SHA256SUMS.txt</code>
 
           <ol class="pipeline-timeline">
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-                <span class="pipeline-node__step">1</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="mac_pipe_1_title">macOS System Updates</h3>
-                <p data-i18n="mac_pipe_1_desc">Checks and installs official OS and security updates via Apple’s built-in softwareupdate tool without forcing unexpected restarts</p>
+              <span class="pipeline-node__num" aria-hidden="true">1</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- macOS System Updates display -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><path d="M12 8v3l2 1"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="mac_pipe_1_title">macOS System Updates</h3>
+                  <p data-i18n="mac_pipe_1_desc">Checks and installs official OS and security updates via Apple’s built-in softwareupdate tool without forcing unexpected restarts</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                <span class="pipeline-node__step">2</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="mac_pipe_2_title">Homebrew Formulae &amp; Casks</h3>
-                <p data-i18n="mac_pipe_2_desc">Runs brew update and upgrade for installed CLI packages and desktop casks while honoring local exclusions</p>
+              <span class="pipeline-node__num" aria-hidden="true">2</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- Homebrew mug silhouette -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h10v9a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8z"/><path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M6 8c0-1.5 1-2.5 2.5-2.5a3 3 0 0 1 5 0C15 5.5 16 6.5 16 8"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="mac_pipe_2_title">Homebrew Formulae &amp; Casks</h3>
+                  <p data-i18n="mac_pipe_2_desc">Runs brew update and upgrade for installed CLI packages and desktop casks while honoring local exclusions</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-                <span class="pipeline-node__step">3</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="mac_pipe_3_title">Mac App Store (mas)</h3>
-                <p data-i18n="mac_pipe_3_desc">Updates signed Mac App Store applications automatically when the optional mas CLI is present</p>
+              <span class="pipeline-node__num" aria-hidden="true">3</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- Mac App Store A-frame mark -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="7" x2="7.5" y2="16.5"/><line x1="12" y1="7" x2="16.5" y2="16.5"/><line x1="7" y1="14" x2="17" y2="14"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="mac_pipe_3_title">Mac App Store (mas)</h3>
+                  <p data-i18n="mac_pipe_3_desc">Updates signed Mac App Store applications automatically when the optional mas CLI is present</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                <span class="pipeline-node__step">4</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="mac_pipe_4_title">Developer Tools</h3>
-                <p data-i18n="mac_pipe_4_desc">Handles user-space pip, global npm, and VS Code extensions strictly under your standard user account</p>
+              <span class="pipeline-node__num" aria-hidden="true">4</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- Developer tools code brackets -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="mac_pipe_4_title">Developer Tools</h3>
+                  <p data-i18n="mac_pipe_4_desc">Handles user-space pip, global npm, and VS Code extensions strictly under your standard user account</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span class="pipeline-node__step">5</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="mac_pipe_5_title">Readable Log &amp; Optional Schedule</h3>
-                <p data-i18n="mac_pipe_5_desc">Writes clean old → new version diffs and supports an optional launchd agent for quiet overnight runs</p>
+              <span class="pipeline-node__num" aria-hidden="true">5</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- Log & launchd schedule clock -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="mac_pipe_5_title">Readable Log &amp; Optional Schedule</h3>
+                  <p data-i18n="mac_pipe_5_desc">Writes clean old → new version diffs and supports an optional launchd agent for quiet overnight runs</p>
+                </div>
               </div>
             </li>
           </ol>
@@ -1090,53 +1130,68 @@ Get-Content .\SHA256SUMS.txt</code>
 
           <ol class="pipeline-timeline">
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                <span class="pipeline-node__step">1</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3><span data-i18n="linux_pipe_1_title">Native Package Manager</span> <span class="pipeline-sub" data-i18n="linux_pipe_1_title_sub">apt · dnf · pacman</span></h3>
-                <p data-i18n="linux_pipe_1_desc">Auto-detects apt, dnf, or pacman and runs standard repository upgrades using your distribution’s verified signing keys</p>
+              <span class="pipeline-node__num" aria-hidden="true">1</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- Linux distro package cube -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3><span data-i18n="linux_pipe_1_title">Native Package Manager</span> <span class="pipeline-sub" data-i18n="linux_pipe_1_title_sub">apt · dnf · pacman</span></h3>
+                  <p data-i18n="linux_pipe_1_desc">Auto-detects apt, dnf, or pacman and runs standard repository upgrades using your distribution’s verified signing keys</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-                <span class="pipeline-node__step">2</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="linux_pipe_2_title">Flatpak &amp; Snap Apps</h3>
-                <p data-i18n="linux_pipe_2_desc">Updates sandboxed desktop apps via flatpak update and snap refresh only when those runtimes are installed</p>
+              <span class="pipeline-node__num" aria-hidden="true">2</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- Flatpak / Snap sandboxed apps -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="linux_pipe_2_title">Flatpak &amp; Snap Apps</h3>
+                  <p data-i18n="linux_pipe_2_desc">Updates sandboxed desktop apps via flatpak update and snap refresh only when those runtimes are installed</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
-                <span class="pipeline-node__step">3</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="linux_pipe_3_title">Hardware Firmware (fwupd)</h3>
-                <p data-i18n="linux_pipe_3_desc">Checks official LVFS firmware updates via fwupdmgr when supported by your laptop or motherboard</p>
+              <span class="pipeline-node__num" aria-hidden="true">3</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- Hardware firmware microchip -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="5"/><line x1="15" y1="2" x2="15" y2="5"/><line x1="9" y1="19" x2="9" y2="22"/><line x1="15" y1="19" x2="15" y2="22"/><line x1="19" y1="9" x2="22" y2="9"/><line x1="19" y1="15" x2="22" y2="15"/><line x1="2" y1="9" x2="5" y2="9"/><line x1="2" y1="15" x2="5" y2="15"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="linux_pipe_3_title">Hardware Firmware (fwupd)</h3>
+                  <p data-i18n="linux_pipe_3_desc">Checks official LVFS firmware updates via fwupdmgr when supported by your laptop or motherboard</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                <span class="pipeline-node__step">4</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="linux_pipe_4_title">User-Space Developer Tools</h3>
-                <p data-i18n="linux_pipe_4_desc">Updates pip, global npm, and VS Code extensions outside root privileges to protect system directories</p>
+              <span class="pipeline-node__num" aria-hidden="true">4</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- Developer tools code brackets -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="linux_pipe_4_title">User-Space Developer Tools</h3>
+                  <p data-i18n="linux_pipe_4_desc">Updates pip, global npm, and VS Code extensions outside root privileges to protect system directories</p>
+                </div>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span class="pipeline-node__step">5</span>
-              </span>
-              <div class="pipeline-node__body">
-                <h3 data-i18n="linux_pipe_5_title">Clean Log &amp; Optional systemd Timer</h3>
-                <p data-i18n="linux_pipe_5_desc">Records every package version change and offers an optional systemd user/system timer for hands-off maintenance</p>
+              <span class="pipeline-node__num" aria-hidden="true">5</span>
+              <div class="pipeline-node__content">
+                <span class="pipeline-component-icon" aria-hidden="true">
+                  <!-- systemd timer clock -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                </span>
+                <div class="pipeline-node__body">
+                  <h3 data-i18n="linux_pipe_5_title">Clean Log &amp; Optional systemd Timer</h3>
+                  <p data-i18n="linux_pipe_5_desc">Records every package version change and offers an optional systemd user/system timer for hands-off maintenance</p>
+                </div>
               </div>
             </li>
           </ol>
@@ -1197,7 +1252,7 @@ Get-Content .\SHA256SUMS.txt</code>
           <li class="roadmap-item magic-spotlight">
             <span class="roadmap-node" aria-hidden="true"></span>
             <div class="roadmap-item__meta">
-              <span class="roadmap-ver">macOS</span>
+              <span class="roadmap-ver" data-i18n="os_tab_mac">macOS</span>
               <span class="status-badge status-badge--planned" data-i18n="status_planned">Planned</span>
             </div>
             <div>
@@ -1209,7 +1264,7 @@ Get-Content .\SHA256SUMS.txt</code>
           <li class="roadmap-item magic-spotlight">
             <span class="roadmap-node" aria-hidden="true"></span>
             <div class="roadmap-item__meta">
-              <span class="roadmap-ver">Linux</span>
+              <span class="roadmap-ver" data-i18n="os_tab_linux">Linux</span>
               <span class="status-badge status-badge--planned" data-i18n="status_planned">Planned</span>
             </div>
             <div>

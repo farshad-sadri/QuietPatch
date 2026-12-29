@@ -400,7 +400,7 @@ window.QUIETPATCH_I18N = {
       download_eyebrow: 'دانلود و شروع سریع',
       download_title: 'کمتر از یک دقیقه آماده اجراست',
       download_lead:
-        'نسخه ویندوز ۱۰ و ۱۱ همین حالا آماده است و نسخه‌های macOS و Linux هم در راه هستند',
+        'نسخه ویندوز ۱۰ و ۱۱ همین حالا آماده است و نسخه‌های مک‌اواس و لینوکس هم در راه هستند',
       dl_win_status: 'آماده استفاده · ویندوز ۱۰ و ۱۱',
       dl_win_title: 'QuietPatch برای ویندوز',
       dl_win_desc: 'روی ویندوز ۱۰ و ۱۱ فقط با PowerShell 5.1 داخلی اجرا می‌شود؛ بدون هیچ پیش‌نیاز یا برنامه سنگین اضافه',
@@ -423,9 +423,9 @@ window.QUIETPATCH_I18N = {
       qs_3_desc: 'PowerShell، CMD یا پنجره Win + R را باز کنید و qpatch را بنویسید (یا اگر تسک Zero-UAC را فعال کرده‌اید، از دستور دوم استفاده کنید)',
 
       dl_soon_badge: 'به‌زودی',
-      dl_mac_title: 'macOS',
+      dl_mac_title: 'مک‌اواس',
       dl_mac_desc: 'برنامه‌ریزی‌شده برای Apple Silicon و Intel با پشتیبانی از softwareupdate، Homebrew، Mac App Store (mas) و ابزارهای توسعه',
-      dl_linux_title: 'Linux',
+      dl_linux_title: 'لینوکس',
       dl_linux_desc: 'برنامه‌ریزی‌شده برای Ubuntu، Debian، Fedora و Arch با apt/dnf/pacman، Flatpak، Snap، fwupd و ابزارهای توسعه',
 
       sec_eyebrow: 'امنیت و شفافیت',
@@ -481,11 +481,11 @@ window.QUIETPATCH_I18N = {
       tech_lead:
         'هر سیستم‌عامل اکوسیستم آپدیت بومی خودش را دارد — سیستم‌عامل مورد نظرتان را انتخاب کنید تا مراحل اجرا را ببینید',
 
-      os_tab_win: 'Windows',
-      os_tab_mac: 'macOS',
-      os_tab_linux: 'Linux',
+      os_tab_win: 'ویندوز',
+      os_tab_mac: 'مک‌اواس',
+      os_tab_linux: 'لینوکس',
       os_win_note: 'همین حالا آماده است · خط لوله ۸ مرحله‌ای منظم با ابزارهای بومی ویندوز و مسیرهای صریح سیستمی',
-      os_mac_note: 'معماری در برنامه توسعه · بر پایه ابزارهای بومی macOS با همان فلسفه متنی و بدون وابستگی اضافه',
+      os_mac_note: 'معماری در برنامه توسعه · بر پایه ابزارهای بومی مک‌اواس با همان فلسفه متنی و بدون وابستگی اضافه',
       os_linux_note: 'معماری در برنامه توسعه · هماهنگ با توزیع‌های محبوب بدون جایگزین کردن پکیج‌منیجر اصلی سیستم',
 
       pipe_1_title: 'Microsoft Defender',
@@ -505,7 +505,7 @@ window.QUIETPATCH_I18N = {
       pipe_8_title: 'بازگشایی برنامه‌های بسته‌شده',
       pipe_8_desc: 'برنامه‌های دسکتاپ و استور را که هنگام آپدیت بسته شده‌اند، در سطح کاربر عادی دوباره باز می‌کند',
 
-      mac_pipe_1_title: 'آپدیت‌های سیستمی macOS',
+      mac_pipe_1_title: 'آپدیت‌های سیستمی مک‌اواس',
       mac_pipe_1_desc: 'آپدیت‌های رسمی سیستم و امنیتی را با ابزار داخلی softwareupdate اپل بدون ری‌استارت ناگهانی بررسی و نصب می‌کند',
       mac_pipe_2_title: 'پکیج‌ها و برنامه‌های Homebrew',
       mac_pipe_2_desc: 'با brew update و upgrade ابزارهای خط فرمان و برنامه‌های Cask را با رعایت کامل لیست استثناها به‌روز می‌کند',
@@ -571,9 +571,9 @@ window.QUIETPATCH_I18N = {
       road_2_desc: 'انتقال اسکریپت‌ها به C:\\Program Files\\QuietPatch، استفاده از Machine PATH، تفکیک دسترسی، بررسی alias و ACL، تغییر نام دستور به qpatch، راه‌اندازی PSScriptAnalyzer CI، OpenSSF Scorecard و SLSA',
       road_3_title: 'امضای دیجیتال رایگان و ویدئوی معرفی',
       road_3_desc: 'درخواست امضای رایگان متن‌باز Authenticode از SignPath.io، ضبط ویدئوی کامل معرفی و خواناتر کردن گزارش پایانی',
-      road_4_title: 'نسخه macOS',
+      road_4_title: 'نسخه مک‌اواس',
       road_4_desc: 'پشتیبانی از Apple Silicon و Intel برای softwareupdate، Homebrew، Mac App Store (mas) و ابزارهای توسعه با همان فلسفه متنی و شفاف',
-      road_5_title: 'نسخه Linux',
+      road_5_title: 'نسخه لینوکس',
       road_5_desc: 'پشتیبانی از Ubuntu، Debian، Fedora و Arch از طریق apt/dnf/pacman، Flatpak، Snap، fwupd و ابزارهای توسعه',
 
       cta_title: 'وقت کمتری صرف دنبال کردن آپدیت‌ها کنید',
