@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Official sources only">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#faf8f3"/>
+      <stop offset="100%" stop-color="#f8f5ee"/>
+    </linearGradient>
+    <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8ce831"/>
+      <stop offset="50%" stop-color="#35d06a"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8ce831"/>
+      <stop offset="50%" stop-color="#35d06a"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+    <radialGradient id="glowLeft" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8ce831" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#f8f5ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRight" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#35d06a" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#f8f5ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#1d9e49" fill-opacity="0.11"/>
+    </pattern>
+  </defs>
+
+  <!-- Card background -->
+  <rect x="0" y="0" width="640" height="360" rx="22" fill="url(#bg)"/>
+  <rect x="0" y="0" width="640" height="360" rx="22" fill="url(#dots)"/>
+  <circle cx="150" cy="140" r="145" fill="url(#glowLeft)"/>
+  <circle cx="485" cy="175" r="150" fill="url(#glowRight)"/>
+  <rect x="1" y="1" width="638" height="358" rx="21" fill="none" stroke="#e2dccd" stroke-width="1.5"/>
+
+  <!-- Encrypted parallel brand pipelines -->
+  <path d="M196 86 H286 C318 86 322 146 356 146 H392" fill="none" stroke="#35d06a" stroke-opacity="0.24" stroke-width="9" stroke-linecap="round"/>
+  <path d="M196 86 H286 C318 86 322 146 356 146 H392" fill="none" stroke="url(#brandGrad)" stroke-width="3" stroke-linecap="round"/>
+
+  <path d="M196 158 H392" fill="none" stroke="#35d06a" stroke-opacity="0.24" stroke-width="9" stroke-linecap="round"/>
+  <path d="M196 158 H392" fill="none" stroke="url(#brandGrad)" stroke-width="3" stroke-linecap="round"/>
+
+  <path d="M196 230 H286 C318 230 322 170 356 170 H392" fill="none" stroke="#35d06a" stroke-opacity="0.24" stroke-width="9" stroke-linecap="round"/>
+  <path d="M196 230 H286 C318 230 322 170 356 170 H392" fill="none" stroke="url(#brandGrad)" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Padlock chips on pipelines -->
+  <g transform="translate(246 72)">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="#131e29" stroke="#22c55e" stroke-width="1.5"/>
+    <path d="M10 13 V10 A4 4 0 0 1 18 10 V13" fill="none" stroke="#8ce831" stroke-width="1.9" stroke-linecap="round"/>
+    <rect x="8.5" y="13" width="11" height="8.5" rx="2" fill="#35d06a"/>
+  </g>
+  <g transform="translate(284 144)">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="#131e29" stroke="#22c55e" stroke-width="1.5"/>
+    <path d="M10 13 V10 A4 4 0 0 1 18 10 V13" fill="none" stroke="#8ce831" stroke-width="1.9" stroke-linecap="round"/>
+    <rect x="8.5" y="13" width="11" height="8.5" rx="2" fill="#22c55e"/>
+  </g>
+  <g transform="translate(246 216)">
+    <rect x="0" y="0" width="28" height="28" rx="8" fill="#131e29" stroke="#22c55e" stroke-width="1.5"/>
+    <path d="M10 13 V10 A4 4 0 0 1 18 10 V13" fill="none" stroke="#8ce831" stroke-width="1.9" stroke-linecap="round"/>
+    <rect x="8.5" y="13" width="11" height="8.5" rx="2" fill="#35d06a"/>
+  </g>
+
+  <!-- Three verified official cloud repository cards -->
+  <!-- Card 1 -->
+  <g transform="translate(64 58)">
+    <rect x="0" y="0" width="132" height="56" rx="14" fill="#ffffff" stroke="#22c55e" stroke-opacity="0.55" stroke-width="1.6"/>
+    <path d="M26 36 C21 36 18 32.5 18 28.5 C18 25 20.5 22 24 21.5 C25.5 16.5 30 14 35 14 C40.8 14 45.5 18.2 46.2 23.6 C49.5 24 52 26.8 52 30.2 C52 33.4 49.4 36 46 36 Z" fill="#131e29" fill-opacity="0.08" stroke="#131e29" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="64" y="21" width="36" height="5.5" rx="2.75" fill="#262625" fill-opacity="0.55"/>
+    <rect x="64" y="31" width="24" height="4.5" rx="2.25" fill="#262625" fill-opacity="0.25"/>
+    <circle cx="114" cy="28" r="10" fill="#22c55e"/>
+    <path d="M109.5 28 L112.5 31 L118.5 24.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Card 2 -->
+  <g transform="translate(64 130)">
+    <rect x="0" y="0" width="132" height="56" rx="14" fill="#ffffff" stroke="#22c55e" stroke-opacity="0.55" stroke-width="1.6"/>
+    <path d="M26 36 C21 36 18 32.5 18 28.5 C18 25 20.5 22 24 21.5 C25.5 16.5 30 14 35 14 C40.8 14 45.5 18.2 46.2 23.6 C49.5 24 52 26.8 52 30.2 C52 33.4 49.4 36 46 36 Z" fill="#22c55e" fill-opacity="0.14" stroke="#1d9e49" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="64" y="21" width="32" height="5.5" rx="2.75" fill="#262625" fill-opacity="0.55"/>
+    <rect x="64" y="31" width="28" height="4.5" rx="2.25" fill="#262625" fill-opacity="0.25"/>
+    <circle cx="114" cy="28" r="10" fill="#22c55e"/>
+    <path d="M109.5 28 L112.5 31 L118.5 24.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Card 3 -->
+  <g transform="translate(64 202)">
+    <rect x="0" y="0" width="132" height="56" rx="14" fill="#ffffff" stroke="#22c55e" stroke-opacity="0.55" stroke-width="1.6"/>
+    <path d="M26 36 C21 36 18 32.5 18 28.5 C18 25 20.5 22 24 21.5 C25.5 16.5 30 14 35 14 C40.8 14 45.5 18.2 46.2 23.6 C49.5 24 52 26.8 52 30.2 C52 33.4 49.4 36 46 36 Z" fill="#131e29" fill-opacity="0.08" stroke="#131e29" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="64" y="21" width="38" height="5.5" rx="2.75" fill="#262625" fill-opacity="0.55"/>
+    <rect x="64" y="31" width="20" height="4.5" rx="2.25" fill="#262625" fill-opacity="0.25"/>
+    <circle cx="114" cy="28" r="10" fill="#22c55e"/>
+    <path d="M109.5 28 L112.5 31 L118.5 24.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Right side: Trusted dark laptop/monitor -->
+  <g transform="translate(392 94)">
+    <rect x="14" y="0" width="160" height="108" rx="14" fill="#131e29" stroke="#262625" stroke-width="2"/>
+    <rect x="24" y="10" width="140" height="88" rx="8" fill="#1c2b3a"/>
+    <!-- Brand-gradient verified shield on screen -->
+    <path d="M94 26 L118 35 V53 C118 67 107.5 76.5 94 81 C80.5 76.5 70 67 70 53 V35 Z" fill="url(#shieldGrad)"/>
+    <path d="M84 54 L91 61 L105 46" fill="none" stroke="#131e29" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Laptop base -->
+    <path d="M0 112 H188 L178 124 H10 Z" fill="#262625" stroke="#131e29" stroke-width="1" stroke-linejoin="round"/>
+    <rect x="74" y="114.5" width="40" height="3.5" rx="1.75" fill="#f8f5ee" fill-opacity="0.5"/>
+  </g>
+
+  <!-- Bottom blocked untrusted third-party source -->
+  <g transform="translate(226 266)">
+    <!-- Red dashed barrier line -->
+    <line x1="176" y1="-12" x2="176" y2="66" stroke="#dc2626" stroke-opacity="0.55" stroke-width="2.4" stroke-dasharray="5 5"/>
+    <circle cx="176" cy="28" r="13" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+    <line x1="170" y1="22" x2="182" y2="34" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="182" y1="22" x2="170" y2="34" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- Dim untrusted card -->
+    <rect x="0" y="0" width="150" height="54" rx="14" fill="#ffffff" fill-opacity="0.72" stroke="#ef4444" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <path d="M30 35 C25 35 22 31.8 22 28 C22 24.8 24.4 22 27.6 21.5 C29 17 33 14.5 37.5 14.5 C42.8 14.5 47 18.4 47.6 23.4 C50.5 23.8 53 26.2 53 29.4 C53 32.6 50.6 35 47.5 35 Z" fill="#ef4444" fill-opacity="0.12" stroke="#dc2626" stroke-opacity="0.7" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Warning triangle -->
+    <path d="M118 15 L133 41 H103 Z" fill="#ef4444" fill-opacity="0.14" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="118" y1="24" x2="118" y2="32" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="118" cy="36.5" r="1.5" fill="#dc2626"/>
+    <!-- Abstract dimmed bars -->
+    <rect x="64" y="21" width="28" height="4.5" rx="2.25" fill="#262625" fill-opacity="0.28"/>
+    <rect x="64" y="30" width="20" height="4" rx="2" fill="#262625" fill-opacity="0.16"/>
+  </g>
+</svg>

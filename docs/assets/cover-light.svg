@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="QuietPatch — One command. Official sources. Quietly patched.">
+  <defs>
+    <!-- Brand Lime -> Emerald Gradient -->
+    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8CE831"/>
+      <stop offset="55%" stop-color="#48D64E"/>
+      <stop offset="100%" stop-color="#23C65F"/>
+    </linearGradient>
+
+    <!-- Headline Accent Gradient (Light Theme for crisp contrast) -->
+    <linearGradient id="textAccentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#199E49"/>
+      <stop offset="100%" stop-color="#168A40"/>
+    </linearGradient>
+
+    <!-- Subtle Ambient Green Glows -->
+    <radialGradient id="glowLogo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8CE831" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#23C65F" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#F8F5EE" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glowTerminal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#23C65F" stop-opacity="0.12"/>
+      <stop offset="60%" stop-color="#8CE831" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#F8F5EE" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Band-Aid Inspired Dot Grid Pattern -->
+    <pattern id="dotGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="14" cy="14" r="1.7" fill="#262625" fill-opacity="0.07"/>
+    </pattern>
+
+    <!-- Soft Radial Mask so Dots Fade Around Edges -->
+    <radialGradient id="dotFade" cx="50%" cy="50%" r="62%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="dotMask">
+      <rect x="0" y="0" width="1280" height="640" fill="url(#dotFade)"/>
+    </mask>
+
+    <!-- Terminal Titlebar Clip -->
+    <clipPath id="terminalClip">
+      <rect x="636" y="114" width="564" height="412" rx="18"/>
+    </clipPath>
+
+    <!-- Terminal Card Shadow (floats crisply on cream canvas) -->
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#131E29" flood-opacity="0.22"/>
+    </filter>
+
+    <!-- Subtle Accent Line Gradient -->
+    <linearGradient id="accentRule" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#199E49"/>
+      <stop offset="55%" stop-color="#23C65F"/>
+      <stop offset="100%" stop-color="#23C65F" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background Layer -->
+  <g id="background">
+    <rect x="0" y="0" width="1280" height="640" fill="#F8F5EE"/>
+    <rect x="0" y="0" width="1280" height="640" fill="url(#dotGrid)" mask="url(#dotMask)"/>
+    <ellipse cx="170" cy="200" rx="280" ry="220" fill="url(#glowLogo)"/>
+    <ellipse cx="920" cy="320" rx="400" ry="300" fill="url(#glowTerminal)"/>
+    <!-- Subtle top brand hairline -->
+    <rect x="0" y="0" width="1280" height="3" fill="url(#brandGrad)" opacity="0.95"/>
+  </g>
+
+  <!-- Left Column: Brand Identity & Copy -->
+  <g id="brand-column">
+    <!-- Band-Aid Terminal Logo Mark -->
+    <g id="logo-mark" transform="translate(134, 184)">
+      <g transform="rotate(-45)">
+        <!-- Outer Capsule -->
+        <rect x="-72" y="-31" width="144" height="62" rx="31" fill="url(#brandGrad)"/>
+        <!-- Left 2x3 Perforation Dots -->
+        <g id="dots-left" fill="#1E9B49" opacity="0.65">
+          <circle cx="-55" cy="-7.5" r="3.2"/>
+          <circle cx="-44" cy="-7.5" r="3.2"/>
+          <circle cx="-33" cy="-7.5" r="3.2"/>
+          <circle cx="-55" cy="7.5" r="3.2"/>
+          <circle cx="-44" cy="7.5" r="3.2"/>
+          <circle cx="-33" cy="7.5" r="3.2"/>
+        </g>
+        <!-- Right 2x3 Perforation Dots -->
+        <g id="dots-right" fill="#1E9B49" opacity="0.65">
+          <circle cx="33" cy="-7.5" r="3.2"/>
+          <circle cx="44" cy="-7.5" r="3.2"/>
+          <circle cx="55" cy="-7.5" r="3.2"/>
+          <circle cx="33" cy="7.5" r="3.2"/>
+          <circle cx="44" cy="7.5" r="3.2"/>
+          <circle cx="55" cy="7.5" r="3.2"/>
+        </g>
+        <!-- Center Dark Squircle Pad -->
+        <rect x="-24" y="-24" width="48" height="48" rx="12" fill="#131E29"/>
+        <!-- Unrotated Terminal Prompt >_ -->
+        <g transform="rotate(45)">
+          <path d="M -12 -9 L -1 0 L -12 9" fill="none" stroke="#F8F5EE" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter"/>
+          <rect x="1" y="6.5" width="12.5" height="3.8" rx="0.6" fill="#F8F5EE"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- Wordmark -->
+    <g id="wordmark">
+      <text x="212" y="203" fill="#262625" font-family="'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="58" letter-spacing="-1">
+        <tspan font-weight="400">Quiet</tspan><tspan font-weight="700">Patch</tspan>
+      </text>
+    </g>
+
+    <!-- Headline -->
+    <g id="headline" font-family="'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+      <text x="82" y="294" fill="#262625" font-size="27" font-weight="600" letter-spacing="-0.3">One command. Official sources.</text>
+      <text x="82" y="332" fill="url(#textAccentGrad)" font-size="27" font-weight="700" letter-spacing="-0.3">Quietly patched.</text>
+      <rect x="82" y="348" width="160" height="2" rx="1" fill="url(#accentRule)" opacity="0.7"/>
+    </g>
+
+    <!-- Subheadline -->
+    <g id="subheadline" fill="#5C5A54" font-family="'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400">
+      <text x="82" y="386">Keep your OS, antivirus, and installed apps up to date</text>
+      <text x="82" y="414">with zero extra software to install.</text>
+    </g>
+
+    <!-- Feature Pills -->
+    <g id="feature-pills" font-family="'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500">
+      <!-- Pill 1: Open Source -->
+      <rect x="82" y="452" width="144" height="36" rx="18" fill="#EFECE3" stroke="#DBD6C8" stroke-width="1"/>
+      <circle cx="104" cy="470" r="4" fill="#23C65F"/>
+      <text x="118" y="475" fill="#262625">Open Source</text>
+
+      <!-- Pill 2: Official Sources -->
+      <rect x="238" y="452" width="172" height="36" rx="18" fill="#EFECE3" stroke="#DBD6C8" stroke-width="1"/>
+      <circle cx="260" cy="470" r="4" fill="#23C65F"/>
+      <text x="274" y="475" fill="#262625">Official Sources</text>
+
+      <!-- Pill 3: Zero Bloat -->
+      <rect x="422" y="452" width="132" height="36" rx="18" fill="#EFECE3" stroke="#DBD6C8" stroke-width="1"/>
+      <circle cx="444" cy="470" r="4" fill="#23C65F"/>
+      <text x="458" y="475" fill="#262625">Zero Bloat</text>
+    </g>
+
+    <!-- Platform Note -->
+    <g id="platform-note">
+      <text x="82" y="534" fill="#78756E" font-family="'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace" font-size="13.5">Windows 10/11  ·  macOS &amp; Linux (Soon)  ·  Plain-Text</text>
+    </g>
+  </g>
+
+  <!-- Right Column: Mini-Terminal Preview (stays dark #131E29 to echo logo pad) -->
+  <g id="terminal-card">
+    <!-- Outer Card with Shadow -->
+    <rect x="636" y="114" width="564" height="412" rx="18" fill="#131E29" stroke="#253749" stroke-width="1.5" filter="url(#cardShadow)"/>
+
+    <!-- Titlebar (clipped to card corners) -->
+    <g id="terminal-titlebar" clip-path="url(#terminalClip)">
+      <rect x="636" y="114" width="564" height="46" fill="#0D1620"/>
+      <line x1="636" y1="160" x2="1200" y2="160" stroke="#1F3042" stroke-width="1"/>
+      <!-- Minimal Window Dots -->
+      <circle cx="666" cy="137" r="5.2" fill="#2C3E50"/>
+      <circle cx="685" cy="137" r="5.2" fill="#2C3E50"/>
+      <circle cx="704" cy="137" r="5.2" fill="#23C65F"/>
+      <!-- Window Title -->
+      <text x="918" y="142" text-anchor="middle" fill="#7D93A8" font-family="'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace" font-size="13">quietpatch — qpatch</text>
+    </g>
+
+    <!-- Command Prompt Row -->
+    <g id="terminal-command" font-family="'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace" font-size="19" font-weight="700">
+      <text x="668" y="202" fill="#8CE831">&gt;</text>
+      <text x="690" y="202" fill="#F8F5EE">qpatch</text>
+      <rect x="768" y="185" width="9" height="20" rx="1.5" fill="#8CE831" opacity="0.85"/>
+    </g>
+
+    <!-- Divider -->
+    <line x1="668" y1="226" x2="1168" y2="226" stroke="#1E2F40" stroke-width="1"/>
+
+    <!-- Update Status Rows -->
+    <g id="terminal-rows" font-family="'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace">
+      <!-- Row 1: OS & Security -->
+      <g id="row-os">
+        <path d="M 669 263 L 674.5 268.5 L 684.5 257.5" fill="none" stroke="#8CE831" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="698" y="268" fill="#F8F5EE" font-size="15.5" font-weight="500">OS &amp; Security</text>
+        <text x="1168" y="268" text-anchor="end" fill="#8FA8BE" font-size="14">official channel</text>
+      </g>
+
+      <!-- Row 2: Antivirus -->
+      <g id="row-antivirus">
+        <path d="M 669 307 L 674.5 312.5 L 684.5 301.5" fill="none" stroke="#5ED947" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="698" y="312" fill="#F8F5EE" font-size="15.5" font-weight="500">Antivirus</text>
+        <text x="1168" y="312" text-anchor="end" fill="#8FA8BE" font-size="14">definitions updated</text>
+      </g>
+
+      <!-- Row 3: Installed Apps -->
+      <g id="row-apps">
+        <path d="M 669 351 L 674.5 356.5 L 684.5 345.5" fill="none" stroke="#39CF56" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="698" y="356" fill="#F8F5EE" font-size="15.5" font-weight="500">Installed Apps</text>
+        <text x="1168" y="356" text-anchor="end" fill="#8FA8BE" font-size="14">6 updated · 0 popups</text>
+      </g>
+
+      <!-- Row 4: Closed Apps -->
+      <g id="row-reopen">
+        <path d="M 669 395 L 674.5 400.5 L 684.5 389.5" fill="none" stroke="#23C65F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="698" y="400" fill="#F8F5EE" font-size="15.5" font-weight="500">Closed Apps</text>
+        <text x="1168" y="400" text-anchor="end" fill="#8FA8BE" font-size="14">reopened automatically</text>
+      </g>
+    </g>
+
+    <!-- Bottom Summary Status Bar (no fixed hour) -->
+    <g id="status-bar">
+      <rect x="668" y="438" width="500" height="54" rx="12" fill="#122723" stroke="#23C65F" stroke-opacity="0.45" stroke-width="1.2"/>
+      <circle cx="692" cy="465" r="5" fill="#8CE831"/>
+      <text x="708" y="470" font-family="'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace">
+        <tspan fill="#8CE831" font-size="14.5" font-weight="700">Quietly patched</tspan>
+        <tspan fill="#B8D6C4" font-size="13" font-weight="400"> · on-demand or scheduled</tspan>
+      </text>
+      <text x="1148" y="470" text-anchor="end" fill="#8CE831" opacity="0.9" font-family="'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace" font-size="13" font-weight="500">0 restarts</text>
+    </g>
+
+    <!-- Crisp Outer Border Overlay -->
+    <rect x="636" y="114" width="564" height="412" rx="18" fill="none" stroke="#253749" stroke-width="1.5"/>
+  </g>
+</svg>
