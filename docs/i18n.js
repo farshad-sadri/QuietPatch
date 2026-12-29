@@ -30,6 +30,7 @@ window.QUIETPATCH_I18N = {
       theme_mode_dark: 'Theme: Dark',
       nav_lang_aria: 'Switch language',
       nav_menu_aria: 'Toggle navigation menu',
+      nav_close_aria: 'Close navigation menu',
 
       hero_eyebrow: 'Free & Open Source · Windows 10 & 11',
       hero_title_line1: 'Keep your PC updated',
@@ -44,10 +45,6 @@ window.QUIETPATCH_I18N = {
 
       video_title: 'quietpatch — qpatch',
       video_badge: 'Live Preview',
-      video_play_btn: 'Play Video',
-      video_replay_btn: 'Replay',
-      video_overlay_caption: 'Click to load the walkthrough video from YouTube',
-      video_footer_note: 'Interactive preview · Full video coming soon',
       video_sum_title: 'Quietly patched',
       video_sum_sub: '· on-demand or scheduled',
       video_sum_meta: '0 restarts',
@@ -183,9 +180,9 @@ window.QUIETPATCH_I18N = {
       honest_desc:
         'Because QuietPatch is a free open-source project without a paid commercial EV certificate, its scripts aren’t Authenticode-signed yet. Free open-source signing via SignPath.io is on our roadmap — meanwhile, plain-text source, CI checks, OpenSSF Scorecard, SHA-256 checksums, and SLSA attestations let you verify every byte',
 
-      sec_link_policy: 'Read SECURITY.md',
-      sec_link_ci: 'Security CI Status',
-      sec_link_scorecard: 'OpenSSF Scorecard',
+      sec_link_policy: 'Read our Security Guide',
+      sec_link_ci: 'See Automated Security Checks',
+      sec_link_scorecard: 'View Independent Safety Score',
 
       tech_eyebrow: 'Under the Hood',
       tech_title: 'How QuietPatch works on each OS',
@@ -325,6 +322,7 @@ window.QUIETPATCH_I18N = {
       theme_mode_dark: 'حالت نمایش: تاریک',
       nav_lang_aria: 'تغییر زبان',
       nav_menu_aria: 'باز و بسته کردن منو',
+      nav_close_aria: 'بستن منو',
 
       hero_eyebrow: 'رایگان و متن‌باز · ویندوز ۱۰ و ۱۱',
       hero_title_line1: 'سیستم‌تان همیشه به‌روز بماند',
@@ -339,10 +337,6 @@ window.QUIETPATCH_I18N = {
 
       video_title: 'quietpatch — qpatch',
       video_badge: 'پیش‌نمایش زنده',
-      video_play_btn: 'پخش ویدئو',
-      video_replay_btn: 'پخش دوباره',
-      video_overlay_caption: 'برای بارگذاری ویدئوی معرفی از YouTube کلیک کنید',
-      video_footer_note: 'پیش‌نمایش تعاملی · ویدئوی کامل به‌زودی',
       video_sum_title: 'Quietly patched',
       video_sum_sub: '· دستی یا زمان‌بندی‌شده',
       video_sum_meta: '0 ری‌استارت',
@@ -478,9 +472,9 @@ window.QUIETPATCH_I18N = {
       honest_desc:
         'چون QuietPatch یک پروژه رایگان و متن‌باز است و فعلاً گواهی تجاری EV ندارد، فایل‌های .ps1 دارای امضای تجاری Authenticode نیستند. دریافت امضای رایگان متن‌باز از SignPath.io در نقشه راه قرار دارد — تا آن زمان، سورس کاملاً خوانا، CI خودکار، OpenSSF Scorecard، هش SHA-256 و گواهی SLSA به شما اجازه می‌دهند تک‌تک بایت‌ها را راستی‌آزمایی کنید',
 
-      sec_link_policy: 'مطالعه SECURITY.md',
-      sec_link_ci: 'وضعیت Security CI',
-      sec_link_scorecard: 'امتیاز OpenSSF Scorecard',
+      sec_link_policy: 'راهنمای کامل امنیت پروژه',
+      sec_link_ci: 'مشاهده بررسی‌های امنیتی خودکار',
+      sec_link_scorecard: 'مشاهده امتیاز مستقل امنیت',
 
       tech_eyebrow: 'پشت صحنه',
       tech_title: 'QuietPatch روی هر سیستم‌عامل چطور کار می‌کند؟',

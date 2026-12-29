@@ -21,10 +21,10 @@
   <meta name="twitter:description" content="Free, open-source, single-command Windows updater from official sources — plain-text, verified, and zero bloat">
   <meta name="twitter:image" content="https://farshad-sadri.github.io/QuietPatch/assets/cover-light.svg">
 
-  <!-- Adaptive Favicons from resources/ icons -->
-  <link rel="icon" type="image/svg+xml" href="./assets/logo-icon-light.svg" media="(prefers-color-scheme: light)">
-  <link rel="icon" type="image/svg+xml" href="./assets/logo-icon-dark.svg" media="(prefers-color-scheme: dark)">
-  <link rel="icon" type="image/svg+xml" href="./assets/logo-icon-light.svg">
+  <!-- Adaptive Favicons (dark icon on light tab bar, light icon on dark tab bar) -->
+  <link rel="icon" type="image/svg+xml" href="./assets/logo-icon-dark.svg" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/svg+xml" href="./assets/logo-icon-light.svg" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="./assets/logo-icon-dark.svg">
 
   <!-- Fonts: Inter, JetBrains Mono & Vazirmatn (for Persian RTL) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -65,13 +65,13 @@
   </div>
 
   <!-- ======================================================================
-       Navbar
+       Navbar (light mode shows dark logo icon, dark mode shows light logo icon)
        ====================================================================== -->
   <header class="navbar">
     <div class="container navbar__inner">
       <a class="brand" href="#top" aria-label="QuietPatch home">
-        <img class="brand__logo brand__logo--light" src="./assets/logo-icon-light.svg" width="36" height="36" alt="">
-        <img class="brand__logo brand__logo--dark" src="./assets/logo-icon-dark.svg" width="36" height="36" alt="">
+        <img class="brand__logo brand__logo--light-mode" src="./assets/logo-icon-dark.svg" width="36" height="36" alt="">
+        <img class="brand__logo brand__logo--dark-mode" src="./assets/logo-icon-light.svg" width="36" height="36" alt="">
         <span class="brand__wordmark"><span class="brand__wordmark-light">Quiet</span><span class="brand__wordmark-bold">Patch</span></span>
       </a>
 
@@ -131,16 +131,31 @@
     </div>
   </header>
 
-  <!-- Mobile Navigation Drawer -->
-  <div class="mobile-nav" id="mobile-nav" hidden>
-    <div class="mobile-nav__links">
+  <!-- Full-Screen Mobile Navigation Overlay -->
+  <div class="mobile-nav" id="mobile-nav" role="dialog" aria-modal="true" aria-label="Mobile navigation" hidden>
+    <div class="mobile-nav__header">
+      <a class="brand" href="#top" aria-label="QuietPatch home">
+        <img class="brand__logo brand__logo--light-mode" src="./assets/logo-icon-dark.svg" width="36" height="36" alt="">
+        <img class="brand__logo brand__logo--dark-mode" src="./assets/logo-icon-light.svg" width="36" height="36" alt="">
+        <span class="brand__wordmark"><span class="brand__wordmark-light">Quiet</span><span class="brand__wordmark-bold">Patch</span></span>
+      </a>
+      <button type="button" class="icon-btn" id="mobile-close-btn" aria-label="Close navigation menu" data-i18n-aria="nav_close_aria">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="mobile-nav__links" aria-label="Mobile links">
       <a href="#why" data-i18n="nav_why">QuietPatch</a>
       <a href="#features" data-i18n="nav_features">Features</a>
       <a href="#download" data-i18n="nav_download">Download</a>
       <a href="#security" data-i18n="nav_security">Security</a>
       <a href="#technical" data-i18n="nav_technical">Technical</a>
       <a href="#roadmap" data-i18n="nav_roadmap">Roadmap</a>
-    </div>
+    </nav>
+
     <div class="mobile-nav__footer">
       <div id="mobile-lang-switcher"></div>
       <a class="btn btn--secondary btn--sm" href="https://github.com/farshad-sadri/QuietPatch" target="_blank" rel="noopener noreferrer" data-i18n="nav_github">GitHub</a>
@@ -157,10 +172,10 @@
     <section class="hero" id="top">
       <div class="container hero__grid">
         <div class="hero__content">
-          <div class="hero__eyebrow shiny-pill blur-fade" style="--delay: 0ms;">
+          <p class="hero__meta shiny-pill blur-fade" style="--delay: 0ms;">
             <span class="hero__dot" aria-hidden="true"></span>
             <span data-i18n="hero_eyebrow">Free &amp; Open Source · Windows 10 &amp; 11</span>
-          </div>
+          </p>
 
           <h1 class="hero__title blur-fade" style="--delay: 80ms;">
             <span data-i18n="hero_title_line1">Keep your PC updated</span>
@@ -204,7 +219,7 @@
           </ul>
         </div>
 
-        <!-- Autoplay Video Showcase Frame with Magic UI Border Beam -->
+        <!-- Clean Autoplay Terminal Showcase (no play overlay, no footer strip) -->
         <div class="video-card border-beam blur-fade" style="--delay: 160ms;">
           <div class="video-card__bar">
             <div class="window-dots" aria-hidden="true">
@@ -273,31 +288,13 @@
                 <span class="preview-summary__meta" data-i18n="video_sum_meta">0 restarts</span>
               </div>
             </div>
-
-            <!-- Only displayed when VIDEO_CONFIG.type === 'youtube' for click-to-load privacy -->
-            <div class="video-overlay" id="video-overlay" hidden>
-              <button type="button" class="play-btn" id="preview-play-btn">
-                <span class="play-btn__circle" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                </span>
-                <span data-i18n="video_play_btn">Play Video</span>
-              </button>
-              <p class="video-overlay__caption" data-i18n="video_overlay_caption">
-                Click to load the walkthrough video from YouTube
-              </p>
-            </div>
-          </div>
-
-          <div class="video-card__footer" id="video-card-footer">
-            <span data-i18n="video_footer_note">Interactive preview · Full video coming soon</span>
-            <button type="button" class="replay-btn" id="preview-replay-btn" data-i18n="video_replay_btn">Replay</button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         Problem Section — Clean Editorial (NO Chip, NO Cards)
+         Problem Section — Clean Editorial with Column Graphics (NO Chip, NO Cards)
          ==================================================================== -->
     <section class="section" id="why">
       <div class="container">
@@ -310,6 +307,10 @@
 
         <div class="editorial-compare blur-fade">
           <div class="editorial-col editorial-col--before">
+            <div class="editorial-visual">
+              <img class="theme-img theme-img--light" src="./assets/why-before-light.svg" width="640" height="300" loading="lazy" alt="Scattered update windows and interruptions">
+              <img class="theme-img theme-img--dark" src="./assets/why-before-dark.svg" width="640" height="300" loading="lazy" alt="Scattered update windows and interruptions">
+            </div>
             <h3 class="editorial-col__title">
               <span class="editorial-col__dot editorial-col__dot--danger" aria-hidden="true"></span>
               <span data-i18n="before_title">The Usual Way</span>
@@ -335,6 +336,10 @@
           </div>
 
           <div class="editorial-col editorial-col--after">
+            <div class="editorial-visual">
+              <img class="theme-img theme-img--light" src="./assets/why-after-light.svg" width="640" height="300" loading="lazy" alt="One calm QuietPatch flow keeping everything up to date">
+              <img class="theme-img theme-img--dark" src="./assets/why-after-dark.svg" width="640" height="300" loading="lazy" alt="One calm QuietPatch flow keeping everything up to date">
+            </div>
             <h3 class="editorial-col__title">
               <span class="editorial-col__dot editorial-col__dot--accent" aria-hidden="true"></span>
               <span data-i18n="after_title">With QuietPatch</span>
@@ -403,12 +408,12 @@
     </section>
 
     <!-- ====================================================================
-         Features Section — Alternating Horizontal Split Rows
+         Features Section — Alternating Horizontal Rows + Light/Dark SVGs
          ==================================================================== -->
     <section class="section section--alt" id="features">
       <div class="container">
         <div class="section-header blur-fade">
-          <span class="section-eyebrow" data-i18n="features_eyebrow">Features</span>
+          <p class="section-kicker" data-i18n="features_eyebrow">Features</p>
           <h2 class="section-title" data-i18n="features_title">Simple on the surface, thoughtful underneath</h2>
           <p class="section-lead" data-i18n="features_lead">
             Every piece of QuietPatch is designed to save your time, respect your computer, and stay completely transparent
@@ -418,7 +423,8 @@
         <div class="features-showcase">
           <article class="feature-row blur-fade">
             <div class="feature-row__media magic-spotlight">
-              <img src="./assets/feature-one-command.svg" width="640" height="360" loading="lazy" alt="All Updates, One Command">
+              <img class="theme-img theme-img--light" src="./assets/feature-one-command.svg" width="640" height="360" loading="lazy" alt="All Updates, One Command">
+              <img class="theme-img theme-img--dark" src="./assets/feature-one-command-dark.svg" width="640" height="360" loading="lazy" alt="All Updates, One Command">
             </div>
             <div class="feature-row__body">
               <span class="feature-row__index" aria-hidden="true">01</span>
@@ -429,7 +435,8 @@
 
           <article class="feature-row feature-row--reverse blur-fade">
             <div class="feature-row__media magic-spotlight">
-              <img src="./assets/feature-official-sources.svg" width="640" height="360" loading="lazy" alt="Official Sources Only">
+              <img class="theme-img theme-img--light" src="./assets/feature-official-sources.svg" width="640" height="360" loading="lazy" alt="Official Sources Only">
+              <img class="theme-img theme-img--dark" src="./assets/feature-official-sources-dark.svg" width="640" height="360" loading="lazy" alt="Official Sources Only">
             </div>
             <div class="feature-row__body">
               <span class="feature-row__index" aria-hidden="true">02</span>
@@ -440,7 +447,8 @@
 
           <article class="feature-row blur-fade">
             <div class="feature-row__media magic-spotlight">
-              <img src="./assets/feature-quiet-auto.svg" width="640" height="360" loading="lazy" alt="Quiet and Hassle-Free">
+              <img class="theme-img theme-img--light" src="./assets/feature-quiet-auto.svg" width="640" height="360" loading="lazy" alt="Quiet and Hassle-Free">
+              <img class="theme-img theme-img--dark" src="./assets/feature-quiet-auto-dark.svg" width="640" height="360" loading="lazy" alt="Quiet and Hassle-Free">
             </div>
             <div class="feature-row__body">
               <span class="feature-row__index" aria-hidden="true">03</span>
@@ -451,7 +459,8 @@
 
           <article class="feature-row feature-row--reverse blur-fade">
             <div class="feature-row__media magic-spotlight">
-              <img src="./assets/feature-transparent-report.svg" width="640" height="360" loading="lazy" alt="Clear Reports and Zero Bloat">
+              <img class="theme-img theme-img--light" src="./assets/feature-transparent-report.svg" width="640" height="360" loading="lazy" alt="Clear Reports and Zero Bloat">
+              <img class="theme-img theme-img--dark" src="./assets/feature-transparent-report-dark.svg" width="640" height="360" loading="lazy" alt="Clear Reports and Zero Bloat">
             </div>
             <div class="feature-row__body">
               <span class="feature-row__index" aria-hidden="true">04</span>
@@ -498,7 +507,7 @@
             </span>
             <div>
               <h3 data-i18n="mini_4_title">Free Forever</h3>
-              <p data-i18n="mini_4_desc">MITNC-1.1 source-available — no ads, no accounts, no telemetry</p>
+              <p data-i18n="mini_4_desc">MIT-licensed open source — no ads, no accounts, no telemetry</p>
             </div>
           </div>
         </div>
@@ -506,33 +515,31 @@
     </section>
 
     <!-- ====================================================================
-         Download & Quick Start (Single Primary Button + Inline Checksum Link)
+         Download & Quick Start — Uncluttered Windows + Quick Start Card
          ==================================================================== -->
     <section class="section" id="download">
       <div class="container">
         <div class="section-header blur-fade">
-          <span class="section-eyebrow" data-i18n="download_eyebrow">Download &amp; Quick Start</span>
+          <p class="section-kicker" data-i18n="download_eyebrow">Download &amp; Quick Start</p>
           <h2 class="section-title" data-i18n="download_title">Ready to try it in under a minute?</h2>
           <p class="section-lead" data-i18n="download_lead">
             Windows 10 and 11 are supported today — macOS and Linux editions are on the way
           </p>
         </div>
 
-        <div class="download-main border-beam magic-spotlight blur-fade">
-          <div class="download-main__info">
-            <span class="platform-status platform-status--ready" data-i18n="dl_win_status">Ready Today · Windows 10 &amp; 11</span>
-            <h3 class="download-main__title">
+        <div class="download-layout blur-fade">
+          <!-- Open, breathable Windows Download column (NOT inside a card) -->
+          <div class="download-hero">
+            <p class="download-status-text" data-i18n="dl_win_status">Ready Today · Windows 10 &amp; 11</p>
+            <h3 class="download-hero__title">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M2 4.5 10.5 3.3v8.2H2V4.5zm9.5-1.4L22 1.5v10h-10.5V3.1zM2 12.5h8.5v8.2L2 19.5v-7zm9.5 0H22v10l-10.5-1.6V12.5z"/>
               </svg>
               <span data-i18n="dl_win_title">QuietPatch for Windows</span>
             </h3>
-            <p class="download-main__desc" data-i18n="dl_win_desc">
+            <p class="download-hero__desc" data-i18n="dl_win_desc">
               Runs using Windows’ built-in PowerShell 5.1+ with zero external dependencies or background bloat
             </p>
-            <div class="download-sources" data-i18n="dl_win_sources">
-              Covers: Windows Update, Microsoft Defender, WinGet, Microsoft Store, Chocolatey, Scoop, WSL2 &amp; Dev Tools
-            </div>
 
             <div class="download-cta-stack">
               <a class="btn btn--primary shimmer-btn" id="dl-release-btn" href="https://github.com/farshad-sadri/QuietPatch/releases/latest" target="_blank" rel="noopener noreferrer">
@@ -551,37 +558,20 @@
 
             <div class="download-meta">
               <span data-i18n="dl_meta_size">Tiny plain-text scripts</span>
-              <span>·</span>
-              <span data-i18n="dl_meta_license">MITNC-1.1 License</span>
-              <span>·</span>
+              <span aria-hidden="true">·</span>
+              <span data-i18n="dl_meta_license">MIT License</span>
+              <span aria-hidden="true">·</span>
               <span data-i18n="dl_meta_deps">Zero dependencies</span>
             </div>
+
+            <p class="download-sources" data-i18n="dl_win_sources">
+              Covers: Windows Update, Microsoft Defender, WinGet, Microsoft Store, Chocolatey, Scoop, WSL2 &amp; Dev Tools
+            </p>
           </div>
 
-          <div class="quickstart">
-            <h4 class="quickstart__title" data-i18n="qs_title">Quick Start (3 simple steps)</h4>
-
-            <div class="step-item">
-              <span class="step-item__num">⚡</span>
-              <div class="step-item__body">
-                <h4 data-i18n="qs_oneline_title">Or install in one line (PowerShell / CMD)</h4>
-                <p data-i18n="qs_oneline_desc">Downloads the latest official release ZIP, verifies its SHA-256 against SHA256SUMS.txt, and runs install.ps1</p>
-                <div class="cmd-box cmd-box--block">
-                  <code id="cmd-oneline-ps">[Net.ServicePointManager]::SecurityProtocol=3072; $r=Invoke-RestMethod 'https://api.github.com/repos/farshad-sadri/QuietPatch/releases/latest'; $a=$r.assets|Where-Object{$_.name -like 'QuietPatch-Windows-Universal-*.zip'}|Select-Object -First 1; $s=$r.assets|Where-Object{$_.name -eq 'SHA256SUMS.txt'}|Select-Object -First 1; $d=Join-Path $env:TEMP 'QuietPatch-Install'; Remove-Item $d -Recurse -Force -EA 0; New-Item $d -ItemType Directory -Force|Out-Null; $z=Join-Path $d $a.name; Invoke-WebRequest $a.browser_download_url -OutFile $z; if($s){$sf=Join-Path $d 'SHA256SUMS.txt'; Invoke-WebRequest $s.browser_download_url -OutFile $sf; $h=(Get-FileHash $z -Algorithm SHA256).Hash.ToLower(); if(-not ((Get-Content $sf) -match "^$h\s+")){throw 'SHA-256 mismatch!'}}; Expand-Archive $z $d -Force; &amp; (Join-Path $d 'install.ps1')</code>
-                  <button type="button" class="copy-btn" data-copy-target="cmd-oneline-ps">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    <span data-i18n="copy_label">Copy</span>
-                  </button>
-                </div>
-                <div class="cmd-box cmd-box--block">
-                  <code id="cmd-oneline-cmd">powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=3072; $r=Invoke-RestMethod 'https://api.github.com/repos/farshad-sadri/QuietPatch/releases/latest'; $a=$r.assets|Where-Object{$_.name -like 'QuietPatch-Windows-Universal-*.zip'}|Select-Object -First 1; $s=$r.assets|Where-Object{$_.name -eq 'SHA256SUMS.txt'}|Select-Object -First 1; $d=Join-Path $env:TEMP 'QuietPatch-Install'; Remove-Item $d -Recurse -Force -EA 0; New-Item $d -ItemType Directory -Force|Out-Null; $z=Join-Path $d $a.name; Invoke-WebRequest $a.browser_download_url -OutFile $z; if($s){$sf=Join-Path $d 'SHA256SUMS.txt'; Invoke-WebRequest $s.browser_download_url -OutFile $sf; $h=(Get-FileHash $z -Algorithm SHA256).Hash.ToLower(); if(-not ((Get-Content $sf) -match ('^'+$h+'\s+'))){throw 'SHA-256 mismatch!'}}; Expand-Archive $z $d -Force; &amp; (Join-Path $d 'install.ps1')"</code>
-                  <button type="button" class="copy-btn" data-copy-target="cmd-oneline-cmd">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    <span data-i18n="copy_label">Copy</span>
-                  </button>
-                </div>
-              </div>
-            </div>
+          <!-- Quick Start kept cleanly inside its own elevated card -->
+          <div class="quickstart-card border-beam magic-spotlight">
+            <h3 class="quickstart__title" data-i18n="qs_title">Quick Start (3 simple steps)</h3>
 
             <div class="step-item">
               <span class="step-item__num">1</span>
@@ -624,33 +614,33 @@
         </div>
 
         <div class="platforms-upcoming blur-fade">
-          <article class="platform-card">
-            <div class="platform-card__head">
-              <h3 class="platform-card__title">
+          <div class="platform-upcoming-item">
+            <div class="platform-upcoming-item__head">
+              <h3>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="3" y="4" width="18" height="12" rx="2"/>
                   <path d="M2 20h20"/>
                 </svg>
                 <span data-i18n="dl_mac_title">macOS</span>
               </h3>
-              <span class="platform-status platform-status--soon" data-i18n="dl_soon_badge">Coming Soon</span>
+              <span class="platform-status-inline" data-i18n="dl_soon_badge">Coming Soon</span>
             </div>
             <p data-i18n="dl_mac_desc">Planned support for Apple Silicon &amp; Intel via softwareupdate, Homebrew, Mac App Store (mas), and dev tools</p>
-          </article>
+          </div>
 
-          <article class="platform-card">
-            <div class="platform-card__head">
-              <h3 class="platform-card__title">
+          <div class="platform-upcoming-item">
+            <div class="platform-upcoming-item__head">
+              <h3>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="4 17 10 11 4 5"/>
                   <line x1="12" y1="19" x2="20" y2="19"/>
                 </svg>
                 <span data-i18n="dl_linux_title">Linux</span>
               </h3>
-              <span class="platform-status platform-status--soon" data-i18n="dl_soon_badge">Coming Soon</span>
+              <span class="platform-status-inline" data-i18n="dl_soon_badge">Coming Soon</span>
             </div>
             <p data-i18n="dl_linux_desc">Planned support for Ubuntu, Debian, Fedora &amp; Arch via apt/dnf/pacman, Flatpak, Snap, fwupd, and dev tools</p>
-          </article>
+          </div>
         </div>
       </div>
     </section>
@@ -661,18 +651,26 @@
     <section class="section section--alt" id="security">
       <div class="container">
         <div class="section-header blur-fade">
-          <span class="section-eyebrow" data-i18n="sec_eyebrow">Security &amp; Transparency</span>
+          <p class="section-kicker" data-i18n="sec_eyebrow">Security &amp; Transparency</p>
           <h2 class="section-title" data-i18n="sec_title">Don’t take our word for it — verify everything</h2>
           <p class="section-lead" data-i18n="sec_lead">
             A tool that updates Windows deserves real proof — read the plain-language overview first, or jump straight into the technical security model below
           </p>
         </div>
 
-        <!-- Part 1: Plain Language for Non-Technical Users -->
+        <!-- Part 1: Plain Language for Non-Technical Users (no chip, icon + large heading) -->
         <div class="sec-subsection sec-subsection--simple blur-fade">
           <div class="sec-subsection__head">
-            <span class="sec-audience-tag sec-audience-tag--simple" data-i18n="sec_simple_badge">For Everyone</span>
-            <h3 data-i18n="sec_simple_title">In plain language, why is this safe?</h3>
+            <div class="sec-audience-heading sec-audience-heading--simple">
+              <span class="sec-audience-icon sec-audience-icon--simple" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </span>
+              <h3 data-i18n="sec_simple_badge">For Everyone</h3>
+            </div>
+            <h4 class="sec-subsection__sub" data-i18n="sec_simple_title">In plain language, why is this safe?</h4>
             <p data-i18n="sec_simple_lead">No security degree required — here are the simple promises QuietPatch keeps</p>
           </div>
 
@@ -719,11 +717,19 @@
           </div>
         </div>
 
-        <!-- Part 2: Technical Deep Dive for Security Engineers -->
+        <!-- Part 2: Technical Deep Dive (no chip, icon + large heading, verify box nested inside!) -->
         <div class="sec-subsection sec-subsection--tech magic-spotlight blur-fade">
           <div class="sec-subsection__head">
-            <span class="sec-audience-tag sec-audience-tag--tech" data-i18n="sec_tech_badge">For Security Engineers &amp; Developers</span>
-            <h3 data-i18n="sec_tech_title">Technical security architecture &amp; threat model</h3>
+            <div class="sec-audience-heading sec-audience-heading--tech">
+              <span class="sec-audience-icon sec-audience-icon--tech" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="4 17 10 11 4 5"/>
+                  <line x1="12" y1="19" x2="20" y2="19"/>
+                </svg>
+              </span>
+              <h3 data-i18n="sec_tech_badge">For Security Engineers &amp; Developers</h3>
+            </div>
+            <h4 class="sec-subsection__sub" data-i18n="sec_tech_title">Technical security architecture &amp; threat model</h4>
             <p data-i18n="sec_tech_lead">Concrete controls designed to prevent local privilege escalation, PATH hijacking, and supply-chain tampering</p>
           </div>
 
@@ -748,56 +754,56 @@
               <p data-i18n="sec_t4_desc">Every push runs SHA-pinned GitHub Actions with Microsoft PSScriptAnalyzer, zero-binary enforcement, forbidden-pattern scanning (no URLs, Base64, Invoke-Expression, or web downloaders), AST syntax validation, OpenSSF Scorecard, and GitHub Artifact Attestations (SLSA Build Provenance)</p>
             </div>
           </div>
-        </div>
 
-        <!-- Interactive Verify-It-Yourself Console -->
-        <div class="verify-box blur-fade">
-          <div class="verify-box__head">
-            <h3 class="verify-box__title" data-i18n="verify_title">Verify It Yourself Before Installing</h3>
-            <div class="verify-tabs" role="tablist" data-tablist="verify" aria-label="Verification methods">
-              <button type="button" class="verify-tab" role="tab" id="tab-audit" aria-controls="panel-audit" aria-selected="true" data-i18n="verify_tab_audit">1-Line Source Audit</button>
-              <button type="button" class="verify-tab" role="tab" id="tab-sha" aria-controls="panel-sha" aria-selected="false" tabindex="-1" data-i18n="verify_tab_sha">SHA-256 Checksum</button>
-              <button type="button" class="verify-tab" role="tab" id="tab-slsa" aria-controls="panel-slsa" aria-selected="false" tabindex="-1" data-i18n="verify_tab_slsa">SLSA Provenance</button>
-            </div>
-          </div>
-
-          <div class="verify-box__body">
-            <div class="verify-panel" role="tabpanel" id="panel-audit" aria-labelledby="tab-audit">
-              <p data-i18n="verify_audit_desc">Run this inside the extracted folder to confirm there are zero URLs, downloaders, or obfuscation anywhere in the scripts</p>
-              <div class="cmd-box cmd-box--block">
-                <code id="cmd-audit">Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Invoke-RestMethod|Invoke-Expression|\biex\b|\birm\b|EncodedCommand|FromBase64String|DownloadString|DownloadFile|Net\.WebClient|Start-BitsTransfer'</code>
-                <button type="button" class="copy-btn" data-copy-target="cmd-audit">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                  <span data-i18n="copy_label">Copy</span>
-                </button>
+          <!-- Interactive Verify-It-Yourself Console nested INSIDE the engineers card -->
+          <div class="verify-box verify-box--nested">
+            <div class="verify-box__head">
+              <h4 class="verify-box__title" data-i18n="verify_title">Verify It Yourself Before Installing</h4>
+              <div class="verify-tabs" role="tablist" data-tablist="verify" aria-label="Verification methods">
+                <button type="button" class="verify-tab" role="tab" id="tab-audit" aria-controls="panel-audit" aria-selected="true" data-i18n="verify_tab_audit">1-Line Source Audit</button>
+                <button type="button" class="verify-tab" role="tab" id="tab-sha" aria-controls="panel-sha" aria-selected="false" tabindex="-1" data-i18n="verify_tab_sha">SHA-256 Checksum</button>
+                <button type="button" class="verify-tab" role="tab" id="tab-slsa" aria-controls="panel-slsa" aria-selected="false" tabindex="-1" data-i18n="verify_tab_slsa">SLSA Provenance</button>
               </div>
-              <p class="verify-note" data-i18n="verify_audit_note">Expected result: completely empty output (0 matches)</p>
             </div>
 
-            <div class="verify-panel" role="tabpanel" id="panel-sha" aria-labelledby="tab-sha" hidden>
-              <p data-i18n="verify_sha_desc">Compare the SHA-256 fingerprint of your downloaded ZIP and scripts against SHA256SUMS.txt from the release page</p>
-              <div class="cmd-box cmd-box--block">
-                <code id="cmd-sha">Get-FileHash .\QuietPatch-Windows-Universal-v1.2.0.zip -Algorithm SHA256
+            <div class="verify-box__body">
+              <div class="verify-panel" role="tabpanel" id="panel-audit" aria-labelledby="tab-audit">
+                <p data-i18n="verify_audit_desc">Run this inside the extracted folder to confirm there are zero URLs, downloaders, or obfuscation anywhere in the scripts</p>
+                <div class="cmd-box cmd-box--block">
+                  <code id="cmd-audit">Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Invoke-RestMethod|Invoke-Expression|\biex\b|\birm\b|EncodedCommand|FromBase64String|DownloadString|DownloadFile|Net\.WebClient|Start-BitsTransfer'</code>
+                  <button type="button" class="copy-btn" data-copy-target="cmd-audit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span data-i18n="copy_label">Copy</span>
+                  </button>
+                </div>
+                <p class="verify-note" data-i18n="verify_audit_note">Expected result: completely empty output (0 matches)</p>
+              </div>
+
+              <div class="verify-panel" role="tabpanel" id="panel-sha" aria-labelledby="tab-sha" hidden>
+                <p data-i18n="verify_sha_desc">Compare the SHA-256 fingerprint of your downloaded ZIP and scripts against SHA256SUMS.txt from the release page</p>
+                <div class="cmd-box cmd-box--block">
+                  <code id="cmd-sha">Get-FileHash .\QuietPatch-Windows-Universal-v1.2.0.zip -Algorithm SHA256
 Get-FileHash .\*.ps1, .\*.cmd -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt</code>
-                <button type="button" class="copy-btn" data-copy-target="cmd-sha">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                  <span data-i18n="copy_label">Copy</span>
-                </button>
+                  <button type="button" class="copy-btn" data-copy-target="cmd-sha">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span data-i18n="copy_label">Copy</span>
+                  </button>
+                </div>
+                <p class="verify-note" data-i18n="verify_sha_note">Expected result: every hash matches character-for-character</p>
               </div>
-              <p class="verify-note" data-i18n="verify_sha_note">Expected result: every hash matches character-for-character</p>
-            </div>
 
-            <div class="verify-panel" role="tabpanel" id="panel-slsa" aria-labelledby="tab-slsa" hidden>
-              <p data-i18n="verify_slsa_desc">Use the official GitHub CLI to cryptographically prove the ZIP was built by QuietPatch’s public GitHub Actions workflow</p>
-              <div class="cmd-box cmd-box--block">
-                <code id="cmd-slsa">gh attestation verify QuietPatch-Windows-Universal-v1.2.0.zip --repo farshad-sadri/QuietPatch</code>
-                <button type="button" class="copy-btn" data-copy-target="cmd-slsa">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                  <span data-i18n="copy_label">Copy</span>
-                </button>
+              <div class="verify-panel" role="tabpanel" id="panel-slsa" aria-labelledby="tab-slsa" hidden>
+                <p data-i18n="verify_slsa_desc">Use the official GitHub CLI to cryptographically prove the ZIP was built by QuietPatch’s public GitHub Actions workflow</p>
+                <div class="cmd-box cmd-box--block">
+                  <code id="cmd-slsa">gh attestation verify QuietPatch-Windows-Universal-v1.2.0.zip --repo farshad-sadri/QuietPatch</code>
+                  <button type="button" class="copy-btn" data-copy-target="cmd-slsa">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span data-i18n="copy_label">Copy</span>
+                  </button>
+                </div>
+                <p class="verify-note" data-i18n="verify_slsa_note">Expected result: Verification succeeded from farshad-sadri/QuietPatch</p>
               </div>
-              <p class="verify-note" data-i18n="verify_slsa_note">Expected result: Verification succeeded from farshad-sadri/QuietPatch</p>
             </div>
           </div>
         </div>
@@ -816,21 +822,22 @@ Get-Content .\SHA256SUMS.txt</code>
           </div>
         </div>
 
+        <!-- Human-friendly non-technical links -->
         <div class="security-links blur-fade">
-          <a class="btn btn--secondary btn--sm" href="https://github.com/farshad-sadri/QuietPatch/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" data-i18n="sec_link_policy">Read SECURITY.md</a>
-          <a class="btn btn--secondary btn--sm" href="https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml" target="_blank" rel="noopener noreferrer" data-i18n="sec_link_ci">Security CI Status</a>
-          <a class="btn btn--secondary btn--sm" href="https://scorecard.dev/viewer/?uri=github.com/farshad-sadri/QuietPatch" target="_blank" rel="noopener noreferrer" data-i18n="sec_link_scorecard">OpenSSF Scorecard</a>
+          <a href="https://github.com/farshad-sadri/QuietPatch/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" data-i18n="sec_link_policy">Read our Security Guide</a>
+          <a href="https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml" target="_blank" rel="noopener noreferrer" data-i18n="sec_link_ci">See Automated Security Checks</a>
+          <a href="https://scorecard.dev/viewer/?uri=github.com/farshad-sadri/QuietPatch" target="_blank" rel="noopener noreferrer" data-i18n="sec_link_scorecard">View Independent Safety Score</a>
         </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         Under the Hood — OS-Specific Tabs & Card-Less Pipeline Timeline
+         Under the Hood — Animated OS Tabs + Icons on Card-Less Timeline
          ==================================================================== -->
     <section class="section" id="technical">
       <div class="container">
         <div class="section-header blur-fade">
-          <span class="section-eyebrow" data-i18n="tech_eyebrow">Under the Hood</span>
+          <p class="section-kicker" data-i18n="tech_eyebrow">Under the Hood</p>
           <h2 class="section-title" data-i18n="tech_title">How QuietPatch works on each OS</h2>
           <p class="section-lead" data-i18n="tech_lead">
             Each operating system has its own native update ecosystem — select a platform to inspect its execution pipeline
@@ -838,7 +845,8 @@ Get-Content .\SHA256SUMS.txt</code>
         </div>
 
         <div class="os-tabs-wrap blur-fade">
-          <div class="os-tabs" role="tablist" data-tablist="os" aria-label="Operating systems">
+          <div class="os-tabs" id="os-tabs" role="tablist" data-tablist="os" aria-label="Operating systems">
+            <span class="os-tabs__indicator" id="os-tabs-indicator" aria-hidden="true"></span>
             <button type="button" class="os-tab" role="tab" id="os-tab-win" aria-controls="os-panel-win" aria-selected="true">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 4.5 10.5 3.3v8.2H2V4.5zm9.5-1.4L22 1.5v10h-10.5V3.1zM2 12.5h8.5v8.2L2 19.5v-7zm9.5 0H22v10l-10.5-1.6V12.5z"/></svg>
               <span data-i18n="os_tab_win">Windows</span>
@@ -860,56 +868,80 @@ Get-Content .\SHA256SUMS.txt</code>
 
           <ol class="pipeline-timeline">
             <li class="pipeline-node">
-              <span class="pipeline-node__num">1</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                <span class="pipeline-node__step">1</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="pipe_1_title">Microsoft Defender</h3>
                 <p data-i18n="pipe_1_desc">Updates antivirus definitions via Update-MpSignature and compares signature versions before and after</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">2</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                <span class="pipeline-node__step">2</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="pipe_2_title">WinGet &amp; MS Store</h3>
                 <p data-i18n="pipe_2_desc">Validates the official winget.exe App Execution Alias, applies blocking pins for exclusions, and falls back per-package if needed</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">3</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span class="pipeline-node__step">3</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="pipe_3_title">Store Background Scan</h3>
                 <p data-i18n="pipe_3_desc">Triggers Microsoft Store’s native asynchronous inbox-app updater via CIM UpdateScanMethod</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">4</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/></svg>
+                <span class="pipeline-node__step">4</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="pipe_4_title">Chocolatey</h3>
                 <p data-i18n="pipe_4_desc">Runs only when installed — while elevated, verifies admin-only directory ACLs before upgrading packages</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">5</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span class="pipeline-node__step">5</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="pipe_5_title">WSL2 Kernel</h3>
                 <p data-i18n="pipe_5_desc">Invokes wsl.exe from an explicit Windows system path and skips safely when WSL isn’t enabled</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">6</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span class="pipeline-node__step">6</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="pipe_6_title">Developer Tools</h3>
                 <p data-i18n="pipe_6_desc">pip, global npm, .NET tools, and VS Code extensions — user-writable tools run safely before UAC elevation</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">7</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                <span class="pipeline-node__step">7</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="pipe_7_title">Windows Security &amp; OS</h3>
                 <p data-i18n="pipe_7_desc">Uses the native WUA COM API to install software updates one by one, logging RebootRequired without forcing restarts</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">8</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/><path d="m9 15 3-3 3 3"/></svg>
+                <span class="pipeline-node__step">8</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="pipe_8_title">Reopen Closed Apps</h3>
                 <p data-i18n="pipe_8_desc">Restores desktop and Store GUI apps that were closed during updating, in normal non-elevated user context</p>
@@ -983,7 +1015,7 @@ Get-Content .\SHA256SUMS.txt</code>
                   </div>
                   <div class="req-item">
                     <span data-i18n="req_lic_label">License</span>
-                    <strong data-i18n="req_lic_val">MITNC-1.1 (Source-Available)</strong>
+                    <strong data-i18n="req_lic_val">MIT Open Source</strong>
                   </div>
                 </div>
                 <p data-i18n="acc_req_note">
@@ -1000,35 +1032,50 @@ Get-Content .\SHA256SUMS.txt</code>
 
           <ol class="pipeline-timeline">
             <li class="pipeline-node">
-              <span class="pipeline-node__num">1</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                <span class="pipeline-node__step">1</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="mac_pipe_1_title">macOS System Updates</h3>
                 <p data-i18n="mac_pipe_1_desc">Checks and installs official OS and security updates via Apple’s built-in softwareupdate tool without forcing unexpected restarts</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">2</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <span class="pipeline-node__step">2</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="mac_pipe_2_title">Homebrew Formulae &amp; Casks</h3>
                 <p data-i18n="mac_pipe_2_desc">Runs brew update and upgrade for installed CLI packages and desktop casks while honoring local exclusions</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">3</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span class="pipeline-node__step">3</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="mac_pipe_3_title">Mac App Store (mas)</h3>
                 <p data-i18n="mac_pipe_3_desc">Updates signed Mac App Store applications automatically when the optional mas CLI is present</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">4</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span class="pipeline-node__step">4</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="mac_pipe_4_title">Developer Tools</h3>
                 <p data-i18n="mac_pipe_4_desc">Handles user-space pip, global npm, and VS Code extensions strictly under your standard user account</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">5</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span class="pipeline-node__step">5</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="mac_pipe_5_title">Readable Log &amp; Optional Schedule</h3>
                 <p data-i18n="mac_pipe_5_desc">Writes clean old → new version diffs and supports an optional launchd agent for quiet overnight runs</p>
@@ -1043,35 +1090,50 @@ Get-Content .\SHA256SUMS.txt</code>
 
           <ol class="pipeline-timeline">
             <li class="pipeline-node">
-              <span class="pipeline-node__num">1</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <span class="pipeline-node__step">1</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3><span data-i18n="linux_pipe_1_title">Native Package Manager</span> <span class="pipeline-sub" data-i18n="linux_pipe_1_title_sub">apt · dnf · pacman</span></h3>
                 <p data-i18n="linux_pipe_1_desc">Auto-detects apt, dnf, or pacman and runs standard repository upgrades using your distribution’s verified signing keys</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">2</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span class="pipeline-node__step">2</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="linux_pipe_2_title">Flatpak &amp; Snap Apps</h3>
                 <p data-i18n="linux_pipe_2_desc">Updates sandboxed desktop apps via flatpak update and snap refresh only when those runtimes are installed</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">3</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+                <span class="pipeline-node__step">3</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="linux_pipe_3_title">Hardware Firmware (fwupd)</h3>
                 <p data-i18n="linux_pipe_3_desc">Checks official LVFS firmware updates via fwupdmgr when supported by your laptop or motherboard</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">4</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span class="pipeline-node__step">4</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="linux_pipe_4_title">User-Space Developer Tools</h3>
                 <p data-i18n="linux_pipe_4_desc">Updates pip, global npm, and VS Code extensions outside root privileges to protect system directories</p>
               </div>
             </li>
             <li class="pipeline-node">
-              <span class="pipeline-node__num">5</span>
+              <span class="pipeline-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span class="pipeline-node__step">5</span>
+              </span>
               <div class="pipeline-node__body">
                 <h3 data-i18n="linux_pipe_5_title">Clean Log &amp; Optional systemd Timer</h3>
                 <p data-i18n="linux_pipe_5_desc">Records every package version change and offers an optional systemd user/system timer for hands-off maintenance</p>
@@ -1088,7 +1150,7 @@ Get-Content .\SHA256SUMS.txt</code>
     <section class="section section--alt" id="roadmap">
       <div class="container">
         <div class="section-header blur-fade">
-          <span class="section-eyebrow" data-i18n="road_eyebrow">Roadmap</span>
+          <p class="section-kicker" data-i18n="road_eyebrow">Roadmap</p>
           <h2 class="section-title" data-i18n="road_title">Where QuietPatch is headed</h2>
           <p class="section-lead" data-i18n="road_lead">
             Focused on staying tiny, safe, and genuinely helpful — starting with Windows and expanding to other platforms next
@@ -1184,8 +1246,8 @@ Get-Content .\SHA256SUMS.txt</code>
       <div class="footer__grid">
         <div class="footer__brand">
           <a class="brand" href="#top" aria-label="QuietPatch home">
-            <img class="brand__logo brand__logo--sm brand__logo--light" src="./assets/logo-icon-light.svg" width="32" height="32" alt="">
-            <img class="brand__logo brand__logo--sm brand__logo--dark" src="./assets/logo-icon-dark.svg" width="32" height="32" alt="">
+            <img class="brand__logo brand__logo--sm brand__logo--light-mode" src="./assets/logo-icon-dark.svg" width="32" height="32" alt="">
+            <img class="brand__logo brand__logo--sm brand__logo--dark-mode" src="./assets/logo-icon-light.svg" width="32" height="32" alt="">
             <span class="brand__wordmark"><span class="brand__wordmark-light">Quiet</span><span class="brand__wordmark-bold">Patch</span></span>
           </a>
           <p data-i18n="footer_tagline">One command, official sources, quietly patched</p>
@@ -1201,7 +1263,7 @@ Get-Content .\SHA256SUMS.txt</code>
 
       <div class="footer__bottom">
         <span>
-          <span data-i18n="footer_copy_prefix">QuietPatch · </span><a class="footer__license-link" href="https://github.com/farshad-sadri/QuietPatch/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer_copy_license_link">Source-available under MITNC-1.1</a><span data-i18n="footer_copy_suffix"> · Built cleanly with zero bloat</span>
+          <span data-i18n="footer_copy_prefix">QuietPatch · </span><a class="footer__license-link" href="https://github.com/farshad-sadri/QuietPatch/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer_copy_license_link">Open-source under MIT License</a><span data-i18n="footer_copy_suffix"> · Built cleanly with zero bloat</span>
         </span>
         <span data-i18n="footer_note">Hosted on GitHub · No cookies, no trackers</span>
       </div>

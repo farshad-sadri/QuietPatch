@@ -220,6 +220,7 @@
     updateThemeButtonLabels();
     applyVerificationCommands();
     updateScrollProgress();
+    requestAnimationFrame(positionOsIndicator);
 
     if (persist) {
       try {
@@ -488,8 +489,6 @@
 
   function setupVideoSlot() {
     const slot = document.getElementById('hero-video-slot');
-    const overlay = document.getElementById('video-overlay');
-    const replayBtn = document.getElementById('preview-replay-btn');
     if (!slot) return;
 
     // 1. Local MP4 / WebM mode (autoplay muted loop)
@@ -505,37 +504,22 @@
       video.preload = 'metadata';
       if (VIDEO_CONFIG.posterSrc) video.poster = VIDEO_CONFIG.posterSrc;
       slot.appendChild(video);
-      if (replayBtn) replayBtn.hidden = true;
       return;
     }
 
-    // 2. YouTube click-to-load privacy-enhanced mode
+    // 2. YouTube privacy-enhanced autoplay/embed mode when configured
     if (VIDEO_CONFIG.type === 'youtube' && VIDEO_CONFIG.youtubeId) {
-      if (overlay) overlay.hidden = false;
-      if (replayBtn) replayBtn.hidden = true;
-      const playBtn = document.getElementById('preview-play-btn');
-      if (playBtn) {
-        playBtn.addEventListener('click', function () {
-          slot.textContent = '';
-          const iframe = document.createElement('iframe');
-          iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(VIDEO_CONFIG.youtubeId) + '?autoplay=1&rel=0';
-          iframe.title = 'QuietPatch introduction video';
-          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-          iframe.allowFullscreen = true;
-          slot.appendChild(iframe);
-        });
-      }
+      slot.textContent = '';
+      const iframe = document.createElement('iframe');
+      iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(VIDEO_CONFIG.youtubeId) + '?rel=0';
+      iframe.title = 'QuietPatch introduction video';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      slot.appendChild(iframe);
       return;
     }
 
-    // 3. Default autoplay looping interactive terminal preview
-    if (overlay) overlay.hidden = true;
-    if (replayBtn) {
-      replayBtn.addEventListener('click', function () {
-        runPreviewCycle();
-      });
-    }
-
+    // 3. Default clean autoplay looping interactive terminal preview
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver(
         function (entries) {
@@ -624,12 +608,29 @@
   }
 
   /* ------------------------------------------------------------------------
-     Accessible Tablists (shared by Security Verification & Multi-OS Pipeline)
+     Accessible Tablists + Animated OS Tab Sliding Indicator
      ------------------------------------------------------------------------ */
+  function positionOsIndicator() {
+    const tablist = document.getElementById('os-tabs');
+    const indicator = document.getElementById('os-tabs-indicator');
+    if (!tablist || !indicator) return;
+    const active = tablist.querySelector('[role="tab"][aria-selected="true"]');
+    if (!active) return;
+
+    const listRect = tablist.getBoundingClientRect();
+    const tabRect = active.getBoundingClientRect();
+    if (!listRect.width || !tabRect.width) return;
+
+    const offsetLeft = tabRect.left - listRect.left;
+    indicator.style.width = tabRect.width.toFixed(1) + 'px';
+    indicator.style.transform = 'translateX(' + offsetLeft.toFixed(1) + 'px)';
+  }
+
   function setupTablists() {
     document.querySelectorAll('[data-tablist]').forEach(function (tablist) {
       const tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
       if (!tabs.length) return;
+      const isOs = tablist.getAttribute('data-tablist') === 'os';
 
       const panels = tabs
         .map(function (tab) {
@@ -645,8 +646,17 @@
         });
         const panelId = tab.getAttribute('aria-controls');
         panels.forEach(function (panel) {
-          panel.hidden = panel.id !== panelId;
+          const isMatch = panel.id === panelId;
+          panel.hidden = !isMatch;
+          if (isOs && isMatch && !REDUCED_MOTION) {
+            panel.classList.remove('is-entering');
+            void panel.offsetWidth;
+            panel.classList.add('is-entering');
+          }
         });
+        if (isOs) {
+          positionOsIndicator();
+        }
         if (moveFocus) tab.focus();
       }
 
@@ -670,41 +680,61 @@
         });
       });
     });
+
+    positionOsIndicator();
+    window.addEventListener('resize', positionOsIndicator, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(positionOsIndicator).catch(function () {
+        // Ignore font promise rejection
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------
-     Mobile Navigation Drawer
+     Full-Screen Mobile Navigation Overlay
      ------------------------------------------------------------------------ */
   function setupMobileNav() {
     const toggle = document.getElementById('mobile-menu-btn');
+    const closeBtn = document.getElementById('mobile-close-btn');
     const drawer = document.getElementById('mobile-nav');
     if (!toggle || !drawer) return;
 
-    function setOpen(open) {
+    function setOpen(open, returnFocus) {
       drawer.hidden = !open;
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.classList.toggle('is-menu-open', open);
+      if (open && closeBtn) {
+        closeBtn.focus();
+      } else if (!open && returnFocus) {
+        toggle.focus();
+      }
     }
 
     toggle.addEventListener('click', function () {
-      setOpen(drawer.hidden);
+      setOpen(drawer.hidden, false);
     });
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        setOpen(false, true);
+      });
+    }
 
     drawer.querySelectorAll('a').forEach(function (link) {
       link.addEventListener('click', function () {
-        setOpen(false);
+        setOpen(false, false);
       });
     });
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !drawer.hidden) {
-        setOpen(false);
-        toggle.focus();
+        setOpen(false, true);
       }
     });
 
     window.addEventListener('resize', function () {
       if (window.innerWidth >= 1024 && !drawer.hidden) {
-        setOpen(false);
+        setOpen(false, false);
       }
     });
   }
