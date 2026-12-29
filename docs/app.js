@@ -494,6 +494,7 @@
     // 1. Local MP4 / WebM mode (autoplay muted loop)
     if (VIDEO_CONFIG.type === 'mp4' && VIDEO_CONFIG.mp4Src) {
       slot.textContent = '';
+      slot.classList.add('video-slot--media');
       const video = document.createElement('video');
       video.src = VIDEO_CONFIG.mp4Src;
       video.controls = true;
@@ -510,6 +511,7 @@
     // 2. YouTube privacy-enhanced autoplay/embed mode when configured
     if (VIDEO_CONFIG.type === 'youtube' && VIDEO_CONFIG.youtubeId) {
       slot.textContent = '';
+      slot.classList.add('video-slot--media');
       const iframe = document.createElement('iframe');
       iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(VIDEO_CONFIG.youtubeId) + '?rel=0';
       iframe.title = 'QuietPatch introduction video';
@@ -586,13 +588,12 @@
 
         function markCopied() {
           const span = btn.querySelector('span');
-          const orig = t('copy_label');
           btn.classList.add('is-copied');
           if (span) span.textContent = t('copy_done');
           announce(t('copy_done'));
           setTimeout(function () {
             btn.classList.remove('is-copied');
-            if (span) span.textContent = orig;
+            if (span) span.textContent = t('copy_label');
           }, 1800);
         }
 
@@ -621,7 +622,7 @@
     const tabRect = active.getBoundingClientRect();
     if (!listRect.width || !tabRect.width) return;
 
-    const offsetLeft = tabRect.left - listRect.left;
+    const offsetLeft = tabRect.left - listRect.left - tablist.clientLeft;
     indicator.style.width = tabRect.width.toFixed(1) + 'px';
     indicator.style.transform = 'translateX(' + offsetLeft.toFixed(1) + 'px)';
   }
@@ -744,7 +745,14 @@
      ------------------------------------------------------------------------ */
   let scrollTicking = false;
 
+  function updateNavbarState() {
+    const navbar = document.querySelector('.navbar');
+    if (!navbar) return;
+    navbar.classList.toggle('is-scrolled', window.scrollY > 12);
+  }
+
   function updateScrollProgress() {
+    updateNavbarState();
     const bar = document.getElementById('scroll-progress');
     if (!bar) return;
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -819,7 +827,13 @@
             if (!entry.isIntersecting) return;
             const id = '#' + entry.target.id;
             navLinks.forEach(function (link) {
-              link.classList.toggle('is-active', link.getAttribute('href') === id);
+              const isActive = link.getAttribute('href') === id;
+              link.classList.toggle('is-active', isActive);
+              if (isActive) {
+                link.setAttribute('aria-current', 'location');
+              } else {
+                link.removeAttribute('aria-current');
+              }
             });
           });
         },
@@ -858,6 +872,11 @@
 
         latestZipName = (zipAsset && zipAsset.name) ? zipAsset.name : ('QuietPatch-Windows-Universal-' + latestTag + '.zip');
         applyVerificationCommands();
+
+        const versionPill = document.getElementById('dl-version-pill');
+        if (versionPill) {
+          versionPill.textContent = latestTag;
+        }
 
         const releaseBtn = document.getElementById('dl-release-btn');
         if (releaseBtn && zipAsset && typeof zipAsset.browser_download_url === 'string') {

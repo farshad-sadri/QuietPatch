@@ -48,6 +48,10 @@
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         var resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
         document.documentElement.setAttribute('data-theme', resolved);
+        var themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) {
+          themeMeta.setAttribute('content', resolved === 'dark' ? '#1e1e1d' : '#f8f5ee');
+        }
       } catch (e) {
         // Ignore storage errors in restricted contexts
       }
@@ -530,7 +534,10 @@
         <div class="download-layout blur-fade">
           <!-- Open, breathable Windows Download column (NOT inside a card) -->
           <div class="download-hero">
-            <p class="download-status-text" data-i18n="dl_win_status">Ready Today · Windows 10 &amp; 11</p>
+            <div class="download-status-row">
+              <p class="download-status-text" data-i18n="dl_win_status">Ready Today · Windows 10 &amp; 11</p>
+              <span class="download-version-pill" id="dl-version-pill">v1.2.0</span>
+            </div>
             <h3 class="download-hero__title">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M2 4.5 10.5 3.3v8.2H2V4.5zm9.5-1.4L22 1.5v10h-10.5V3.1zM2 12.5h8.5v8.2L2 19.5v-7zm9.5 0H22v10l-10.5-1.6V12.5z"/>
@@ -614,9 +621,9 @@
             <div class="qs-oneline">
               <div class="qs-oneline__head">
                 <h4 class="qs-oneline__title" data-i18n="qs_oneline_title">Or install in one line (PowerShell / CMD)</h4>
-                <div class="verify-tabs" role="tablist" data-tablist="oneline" aria-label="One-line installer shell">
-                  <button type="button" class="verify-tab" role="tab" id="tab-oneline-ps" aria-controls="panel-oneline-ps" aria-selected="true">PowerShell</button>
-                  <button type="button" class="verify-tab" role="tab" id="tab-oneline-cmd" aria-controls="panel-oneline-cmd" aria-selected="false" tabindex="-1">CMD</button>
+                <div class="shell-tabs" role="tablist" data-tablist="oneline" aria-label="One-line installer shell">
+                  <button type="button" class="shell-tab" role="tab" id="tab-oneline-ps" aria-controls="panel-oneline-ps" aria-selected="true">PowerShell</button>
+                  <button type="button" class="shell-tab" role="tab" id="tab-oneline-cmd" aria-controls="panel-oneline-cmd" aria-selected="false" tabindex="-1">CMD</button>
                 </div>
               </div>
               <p class="qs-oneline__desc" data-i18n="qs_oneline_desc">Downloads the latest official release ZIP, verifies its SHA-256 against SHA256SUMS.txt, and runs install.ps1</p>
