@@ -1,50 +1,84 @@
 <#
 .SYNOPSIS
-    Uninstalls QuietPatch, PATH entry, and Scheduled Task.
+    Uninstalls QuietPatch, Scheduled Task, PATH entries, and installed files.
 #>
 [CmdletBinding()]
 param(
-    [switch]$RemoveTaskOnly,
-    [switch]$NoPause
+    [switch]$NoPause,
+    [string]$UserDataDir = (Join-Path -Path $env:LOCALAPPDATA -ChildPath 'QuietPatch')
 )
 
 $ErrorActionPreference = 'Continue'
+$systemPowerShell = Join-Path -Path $env:SystemRoot -ChildPath 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$installDir = Join-Path -Path $env:ProgramFiles -ChildPath 'QuietPatch'
 
 function Test-IsAdmin {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-    $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+    $principal = New-Object -TypeName Security.Principal.WindowsPrincipal -ArgumentList $identity
     return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
+if (-not (Test-IsAdmin)) {
+    Write-Host 'Requesting Administrator permission once to uninstall QuietPatch...' -ForegroundColor Yellow
+    $elevateArgs = @(
+        '-NoProfile',
+        '-ExecutionPolicy', 'Bypass',
+        '-File', "`"$PSCommandPath`"",
+        '-UserDataDir', "`"$UserDataDir`""
+    )
+    if ($NoPause) { $elevateArgs += '-NoPause' }
+
+    try {
+        $proc = Start-Process -FilePath $systemPowerShell -Verb RunAs -ArgumentList $elevateArgs -Wait -PassThru
+        exit $proc.ExitCode
+    } catch {
+        Write-Host "[!] Uninstall cancelled or elevation failed: $($_.Exception.Message)" -ForegroundColor Red
+        exit 1
+    }
+}
+
+Write-Host '=== Uninstalling QuietPatch ===' -ForegroundColor Cyan
+
+# 1. Remove Scheduled Task
 $taskExists = Get-ScheduledTask -TaskName 'QuietPatch' -ErrorAction SilentlyContinue
 if ($taskExists) {
-    if (Test-IsAdmin) {
-        Unregister-ScheduledTask -TaskName 'QuietPatch' -Confirm:$false -ErrorAction SilentlyContinue
-        Write-Host '[OK] Removed Scheduled Task "QuietPatch".' -ForegroundColor Green
-        if ($RemoveTaskOnly) { exit 0 }
-    } else {
-        Write-Host 'Requesting Administrator permission to remove Scheduled Task "QuietPatch"...' -ForegroundColor Yellow
-        $null = Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList @(
-            '-NoProfile', '-ExecutionPolicy', 'Bypass',
-            '-File', "`"$PSCommandPath`"",
-            '-RemoveTaskOnly'
-        ) -Wait -PassThru
+    Unregister-ScheduledTask -TaskName 'QuietPatch' -Confirm:$false -ErrorAction SilentlyContinue
+    Write-Host '[OK] Removed Scheduled Task "QuietPatch".' -ForegroundColor Green
+}
+
+# 2. Remove installDir from Machine PATH (case-insensitive)
+$currentMachinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+if ($currentMachinePath) {
+    $normalizedInstallDir = $installDir.TrimEnd('\')
+    $machineParts = @($currentMachinePath -split ';' | Where-Object { $_ -ne '' })
+    $filteredMachine = @($machineParts | Where-Object { $_.TrimEnd('\') -ine $normalizedInstallDir })
+    if ($filteredMachine.Count -ne $machineParts.Count) {
+        [Environment]::SetEnvironmentVariable('Path', ($filteredMachine -join ';'), 'Machine')
+        Write-Host "[OK] Removed from Machine PATH: $installDir" -ForegroundColor Green
     }
-} elseif ($RemoveTaskOnly) {
-    exit 0
 }
 
-$installDir = Join-Path $env:LOCALAPPDATA 'QuietPatch'
-$currentPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-if ($currentPath) {
-    $filtered = ($currentPath -split ';' | Where-Object { $_ -ne '' -and $_ -ne $installDir }) -join ';'
-    [Environment]::SetEnvironmentVariable('Path', $filtered, 'User')
-    Write-Host '[OK] Removed from User PATH.' -ForegroundColor Green
+# 3. Remove legacy UserDataDir from User PATH if present (case-insensitive)
+$currentUserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+if ($currentUserPath) {
+    $normalizedUserData = $UserDataDir.TrimEnd('\')
+    $userParts = @($currentUserPath -split ';' | Where-Object { $_ -ne '' })
+    $filteredUser = @($userParts | Where-Object { $_.TrimEnd('\') -ine $normalizedUserData })
+    if ($filteredUser.Count -ne $userParts.Count) {
+        [Environment]::SetEnvironmentVariable('Path', ($filteredUser -join ';'), 'User')
+        Write-Host "[OK] Removed legacy entry from User PATH: $UserDataDir" -ForegroundColor Green
+    }
 }
 
-if (Test-Path $installDir) {
-    Remove-Item -Path $installDir -Recurse -Force -ErrorAction SilentlyContinue
+# 4. Remove protected install folder and user data folder
+if (Test-Path -LiteralPath $installDir) {
+    Remove-Item -LiteralPath $installDir -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host "[OK] Removed folder: $installDir" -ForegroundColor Green
+}
+
+if (Test-Path -LiteralPath $UserDataDir) {
+    Remove-Item -LiteralPath $UserDataDir -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Host "[OK] Removed folder: $UserDataDir" -ForegroundColor Green
 }
 
 Write-Host ''

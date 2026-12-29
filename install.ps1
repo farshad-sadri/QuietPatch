@@ -1,99 +1,185 @@
 <#
 .SYNOPSIS
-    Installs QuietPatch for the current user.
+    Installs QuietPatch into the admin-protected Program Files directory.
+.DESCRIPTION
+    - Requests Administrator permission once to install scripts into
+      C:\Program Files\QuietPatch (writable only by Administrators).
+    - Adds C:\Program Files\QuietPatch to the Machine PATH to prevent
+      non-admin PATH hijacking.
+    - Stores user-editable exclusions.txt and logs under
+      %LOCALAPPDATA%\QuietPatch.
+    - Cleans up legacy v1.0.0 executable scripts from %LOCALAPPDATA%\QuietPatch
+      and removes the legacy User PATH entry if present.
+    - Optionally creates a Zero-UAC Scheduled Task named "QuietPatch".
 #>
 [CmdletBinding()]
 param(
     [switch]$SkipTask,
     [switch]$RegisterTaskOnly,
-    [switch]$NoPause
+    [switch]$NoPause,
+    [string]$TargetUser = "$env:USERDOMAIN\$env:USERNAME",
+    [string]$UserDataDir = (Join-Path -Path $env:LOCALAPPDATA -ChildPath 'QuietPatch')
 )
 
 $ErrorActionPreference = 'Stop'
-$quietPatchVersion = '1.0.0'
+$quietPatchVersion = '1.1.0'
+$systemPowerShell = Join-Path -Path $env:SystemRoot -ChildPath 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$installDir = Join-Path -Path $env:ProgramFiles -ChildPath 'QuietPatch'
 
 function Test-IsAdmin {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-    $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+    $principal = New-Object -TypeName Security.Principal.WindowsPrincipal -ArgumentList $identity
     return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
-$installDir = Join-Path $env:LOCALAPPDATA 'QuietPatch'
-
 function Register-QuietPatchTask {
-    $targetScript = Join-Path $installDir 'patch-all.ps1'
-    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$targetScript`""
-    $trigger = New-ScheduledTaskTrigger -Daily -At 3:00AM
-    $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest
-    Register-ScheduledTask -TaskName 'QuietPatch' -Action $action -Trigger $trigger -Principal $principal -Force | Out-Null
-    Write-Host '[OK] Scheduled Task "QuietPatch" registered (Zero-UAC).' -ForegroundColor Green
+    [CmdletBinding(SupportsShouldProcess)]
+    param(
+        [Parameter(Mandatory)]
+        [string]$InstallPath,
+        [Parameter(Mandatory)]
+        [string]$PowerShellPath,
+        [Parameter(Mandatory)]
+        [string]$TaskUser
+    )
+
+    $targetScript = Join-Path -Path $InstallPath -ChildPath 'patch-all.ps1'
+    if (-not (Test-Path -LiteralPath $targetScript -PathType Leaf)) {
+        throw "QuietPatch script not found at: $targetScript"
+    }
+
+    if ($PSCmdlet.ShouldProcess('QuietPatch', 'Register Scheduled Task')) {
+        $action = New-ScheduledTaskAction -Execute $PowerShellPath -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$targetScript`""
+        $trigger = New-ScheduledTaskTrigger -Daily -At 3:00AM
+        $principal = New-ScheduledTaskPrincipal -UserId $TaskUser -LogonType Interactive -RunLevel Highest
+        Register-ScheduledTask -TaskName 'QuietPatch' -Action $action -Trigger $trigger -Principal $principal -Force | Out-Null
+        Write-Host '[OK] Scheduled Task "QuietPatch" registered (Zero-UAC).' -ForegroundColor Green
+    }
+}
+
+# Elevate once at the start so files go into tamper-protected Program Files
+if (-not (Test-IsAdmin)) {
+    Write-Host 'Requesting Administrator permission once to install QuietPatch safely into Program Files...' -ForegroundColor Yellow
+    $elevateArgs = @(
+        '-NoProfile',
+        '-ExecutionPolicy', 'Bypass',
+        '-File', "`"$PSCommandPath`"",
+        '-TargetUser', "`"$TargetUser`"",
+        '-UserDataDir', "`"$UserDataDir`""
+    )
+    if ($SkipTask)         { $elevateArgs += '-SkipTask' }
+    if ($RegisterTaskOnly) { $elevateArgs += '-RegisterTaskOnly' }
+    if ($NoPause)          { $elevateArgs += '-NoPause' }
+
+    try {
+        $proc = Start-Process -FilePath $systemPowerShell -Verb RunAs -ArgumentList $elevateArgs -Wait -PassThru
+        exit $proc.ExitCode
+    } catch {
+        Write-Host "[!] Installation cancelled or elevation failed: $($_.Exception.Message)" -ForegroundColor Red
+        exit 1
+    }
 }
 
 if ($RegisterTaskOnly) {
-    Register-QuietPatchTask
+    Register-QuietPatchTask -InstallPath $installDir -PowerShellPath $systemPowerShell -TaskUser $TargetUser
     exit 0
 }
 
 Write-Host "=== Installing QuietPatch v$quietPatchVersion ===" -ForegroundColor Cyan
 
-if (-not (Test-Path $installDir)) {
+# 1. Create admin-protected install directory
+if (-not (Test-Path -LiteralPath $installDir)) {
     New-Item -ItemType Directory -Path $installDir -Force | Out-Null
 }
 
-$filesToCopy = @('patch-all.ps1', 'patch-all.cmd', 'uninstall.ps1', 'uninstall.cmd')
+# 2. Copy executable scripts & VERSION into Program Files and unblock only those files
+$filesToCopy = @('patch-all.ps1', 'patch-all.cmd', 'uninstall.ps1', 'uninstall.cmd', 'VERSION')
 foreach ($file in $filesToCopy) {
-    $src = Join-Path $PSScriptRoot $file
-    $dst = Join-Path $installDir $file
-    if (Test-Path $src) {
-        Copy-Item -Path $src -Destination $dst -Force
-        Unblock-File -Path $dst -ErrorAction SilentlyContinue
+    $src = Join-Path -Path $PSScriptRoot -ChildPath $file
+    $dst = Join-Path -Path $installDir -ChildPath $file
+    if (Test-Path -LiteralPath $src -PathType Leaf) {
+        Copy-Item -LiteralPath $src -Destination $dst -Force
+        Unblock-File -LiteralPath $dst -ErrorAction SilentlyContinue
+    }
+}
+Write-Host "[OK] Installed protected scripts to: $installDir" -ForegroundColor Green
+
+# 3. Create user data directory and preserve any existing exclusions.txt
+if (-not (Test-Path -LiteralPath $UserDataDir)) {
+    New-Item -ItemType Directory -Path $UserDataDir -Force | Out-Null
+}
+
+$exclSrc = Join-Path -Path $PSScriptRoot -ChildPath 'exclusions.txt'
+$exclDst = Join-Path -Path $UserDataDir -ChildPath 'exclusions.txt'
+if ((Test-Path -LiteralPath $exclSrc -PathType Leaf) -and -not (Test-Path -LiteralPath $exclDst)) {
+    Copy-Item -LiteralPath $exclSrc -Destination $exclDst -Force
+    Unblock-File -LiteralPath $exclDst -ErrorAction SilentlyContinue
+    Write-Host "[OK] Created user exclusions file: $exclDst" -ForegroundColor Green
+} elseif (Test-Path -LiteralPath $exclDst) {
+    Write-Host "[OK] Preserved existing exclusions file: $exclDst" -ForegroundColor Green
+}
+
+# 4. Legacy v1.0.0 cleanup (remove writable scripts from %LOCALAPPDATA%\QuietPatch)
+$legacyScripts = @('patch-all.ps1', 'patch-all.cmd', 'uninstall.ps1', 'uninstall.cmd')
+$removedLegacyCount = 0
+foreach ($file in $legacyScripts) {
+    $legacyPath = Join-Path -Path $UserDataDir -ChildPath $file
+    if (Test-Path -LiteralPath $legacyPath -PathType Leaf) {
+        Remove-Item -LiteralPath $legacyPath -Force -ErrorAction SilentlyContinue
+        $removedLegacyCount++
+    }
+}
+if ($removedLegacyCount -gt 0) {
+    Write-Host "[OK] Cleaned up $removedLegacyCount legacy script(s) from: $UserDataDir" -ForegroundColor Green
+}
+
+# Remove legacy User PATH entry if present (case-insensitive)
+$currentUserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+if ($currentUserPath) {
+    $normalizedUserData = $UserDataDir.TrimEnd('\')
+    $userParts = @($currentUserPath -split ';' | Where-Object { $_ -ne '' })
+    $filteredUserParts = @($userParts | Where-Object { $_.TrimEnd('\') -ine $normalizedUserData })
+    if ($filteredUserParts.Count -ne $userParts.Count) {
+        $newUserPath = $filteredUserParts -join ';'
+        [Environment]::SetEnvironmentVariable('Path', $newUserPath, 'User')
+        Write-Host "[OK] Removed legacy User PATH entry: $UserDataDir" -ForegroundColor Green
     }
 }
 
-# Preserve existing exclusions.txt if the user already customized it
-$exclSrc = Join-Path $PSScriptRoot 'exclusions.txt'
-$exclDst = Join-Path $installDir 'exclusions.txt'
-if ((Test-Path $exclSrc) -and -not (Test-Path $exclDst)) {
-    Copy-Item -Path $exclSrc -Destination $exclDst -Force
-    Unblock-File -Path $exclDst -ErrorAction SilentlyContinue
+# 5. Add protected installDir to Machine PATH (case-insensitive)
+$currentMachinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+$machineParts = @()
+if ($currentMachinePath) {
+    $machineParts = @($currentMachinePath -split ';' | Where-Object { $_ -ne '' })
 }
-
-# Add installDir to User PATH
-$currentPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-$parts = @()
-if ($currentPath) {
-    $parts = $currentPath -split ';' | Where-Object { $_ -ne '' }
-}
-if ($parts -notcontains $installDir) {
-    $newPath = ($parts + $installDir) -join ';'
-    [Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
-    Write-Host "[OK] Added to User PATH: $installDir" -ForegroundColor Green
+$normalizedInstallDir = $installDir.TrimEnd('\')
+$hasInstallDir = ($machineParts | Where-Object { $_.TrimEnd('\') -ieq $normalizedInstallDir }).Count -gt 0
+if (-not $hasInstallDir) {
+    $newMachinePath = ($machineParts + $installDir) -join ';'
+    [Environment]::SetEnvironmentVariable('Path', $newMachinePath, 'Machine')
+    Write-Host "[OK] Added to Machine PATH: $installDir" -ForegroundColor Green
 } else {
-    Write-Host "[OK] Already in User PATH: $installDir" -ForegroundColor Green
+    Write-Host "[OK] Already in Machine PATH: $installDir" -ForegroundColor Green
 }
 
+# 6. Optional Zero-UAC Scheduled Task (no second UAC prompt required)
 if (-not $SkipTask) {
     Write-Host ''
     $answer = Read-Host 'Create Zero-UAC Scheduled Task "QuietPatch" (daily at 3:00 AM + instant run without UAC)? [Y/N]'
     if ($answer -match '^[Yy]') {
-        if (-not (Test-IsAdmin)) {
-            Write-Host 'Requesting Administrator permission once to register Scheduled Task...' -ForegroundColor Yellow
-            $proc = Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList @(
-                '-NoProfile', '-ExecutionPolicy', 'Bypass',
-                '-File', "`"$PSCommandPath`"",
-                '-RegisterTaskOnly'
-            ) -Wait -PassThru
-            if ($proc.ExitCode -ne 0) {
-                Write-Host '[!] Scheduled Task registration was cancelled or failed.' -ForegroundColor Yellow
-            }
-        } else {
-            Register-QuietPatchTask
+        try {
+            Register-QuietPatchTask -InstallPath $installDir -PowerShellPath $systemPowerShell -TaskUser $TargetUser
+        } catch {
+            Write-Host "[!] Scheduled Task registration failed: $($_.Exception.Message)" -ForegroundColor Yellow
         }
     }
 }
 
 Write-Host ''
 Write-Host 'Installation complete!' -ForegroundColor Green
+Write-Host "Protected install folder : $installDir" -ForegroundColor White
+Write-Host "User config & logs folder: $UserDataDir" -ForegroundColor White
+Write-Host ''
 Write-Host 'Open a NEW PowerShell / CMD / Run (Win+R) window and run:' -ForegroundColor White
 Write-Host '  patch-all' -ForegroundColor Cyan
 Write-Host 'Or for Zero-UAC execution (if Scheduled Task was created):' -ForegroundColor White

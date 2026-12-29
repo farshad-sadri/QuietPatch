@@ -11,6 +11,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-29
+
+### Security
+- **Admin-protected installation (`C:\Program Files\QuietPatch`)**: `install.ps1` now elevates once and installs executable scripts (`patch-all.ps1`, `patch-all.cmd`, `uninstall.ps1`, `uninstall.cmd`, `VERSION`) into `C:\Program Files\QuietPatch` and registers it in **Machine `PATH`**, closing the local privilege escalation risk of writable user directories.
+- **Legacy v1.0.0 migration**: Re-running `install.cmd` automatically removes legacy executable scripts from `%LOCALAPPDATA%\QuietPatch` and cleans up the legacy User `PATH` entry while preserving `exclusions.txt` and `logs\`.
+- **Hardened `.cmd` wrappers**: `install.cmd`, `patch-all.cmd`, and `uninstall.cmd` now invoke `"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"` explicitly to prevent current-directory or `PATH` hijacking.
+- **Strict tool-path verification & privilege separation (`patch-all.ps1`)**:
+  - Resolves `powershell.exe`, `explorer.exe`, and `wsl.exe` from explicit Windows system paths (`%SystemRoot%\System32` / `%SystemRoot%`, or `%ProgramFiles%\WSL\wsl.exe`).
+  - Validates `%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe` as a genuine 0-byte Windows MSIX App Execution Alias (`ReparsePoint` with empty `LinkType`), with fallback to `%ProgramFiles%\WindowsApps\Microsoft.DesktopAppInstaller_*\winget.exe`.
+  - Runs user-writable tools (`Scoop`, `VS Code` extensions, and user-installed `python`/`npm`) **before** UAC elevation and refuses to run user-writable binaries (`choco.exe`, `python`, `npm`, `dotnet`, `code`) while elevated to Administrator.
+  - Verifies `C:\ProgramData\chocolatey` directory ACLs using locale-independent well-known SIDs before running `choco.exe` as Administrator.
+  - Validates WinGet and Chocolatey package IDs before pinning.
+- **Added `SECURITY.md`** documenting the threat model, supported versions, release verification steps, SignPath.io roadmap, and private vulnerability reporting.
+
+### Added
+- **Automated Security CI (`.github/workflows/security-ci.yml`)** with SHA-pinned actions and least-privilege permissions running Microsoft **PSScriptAnalyzer** (`PSScriptAnalyzerSettings.psd1`), zero-binary check, forbidden-pattern scan, PowerShell AST parse check, and version consistency validation.
+- **OpenSSF Scorecard workflow (`.github/workflows/scorecard.yml`)** publishing weekly and push-triggered supply-chain results to GitHub Code Scanning and a live badge.
+- **Verified Release workflow (`.github/workflows/release.yml`)** building clean release ZIPs, generating `SHA256SUMS.txt`, attesting builds via **GitHub Artifact Attestations (SLSA provenance)**, optionally uploading to **VirusTotal** when `VT_API_KEY` is configured, and publishing via `gh release create`.
+- **Dependabot config (`.github/dependabot.yml`)** for weekly GitHub Actions updates.
+- **Updated English and Persian documentation** (`README.md`, `README.fa.md`) with Security CI and OpenSSF Scorecard badges, hardened install paths, and verification guides.
+
+### Changed
+- `uninstall.ps1` now elevates once to remove the Scheduled Task, Machine `PATH` (plus legacy User `PATH`), `C:\Program Files\QuietPatch`, and `%LOCALAPPDATA%\QuietPatch`.
+- Refactored `patch-all.ps1` helper functions and error handling for PSScriptAnalyzer compliance (approved singular verbs, named parameters, no empty `catch` blocks, and `$wingetArgs` instead of `$args`).
+- Bumped version to `1.1.0` across `VERSION`, `patch-all.ps1`, and `install.ps1`.
+
 ## [1.0.0] - 2026-12-29
 
 ### Added

@@ -2,14 +2,16 @@
 
 **English** | [فارسی (Persian)](README.fa.md)
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
+[![Security CI](https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml/badge.svg)](https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/farshad-sadri/QuietPatch/badge)](https://scorecard.dev/viewer/?uri=github.com/farshad-sadri/QuietPatch)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%26%20Linux%20(Soon)-0078D6?logo=windows&logoColor=white)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?logo=powershell&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![Audit](https://img.shields.io/badge/source-100%25%20Plain--Text%20Scripts-10B981)
 
-> **QuietPatch** is an open-source, single-command updater that keeps your operating system, antivirus, and installed apps patched from **official, standard sources** — quietly, safely, and with zero extra software to install.
+> **QuietPatch** is an open-source, single-command updater that keeps your operating system, antivirus, and installed apps patched from **official, standard sources** — quietly, safely, tamper-resistantly, and with zero extra software to install.
 
 ---
 
@@ -77,7 +79,7 @@ QuietPatch is designed to grow into a multi-platform updater — Windows is read
 
 | Platform | Status | Update Sources | Download |
 | :--- | :---: | :--- | :--- |
-| **Windows (10 / 11)** | ✅ Ready (`v1.0.0`) | Windows Update, Defender, WinGet, MS Store, Chocolatey, Scoop, WSL2, Dev Tools | [Download ZIP](https://github.com/farshad-sadri/QuietPatch/archive/refs/heads/main.zip) · [Releases](https://github.com/farshad-sadri/QuietPatch/releases) |
+| **Windows (10 / 11)** | ✅ Ready (`v1.1.0`) | Windows Update, Defender, WinGet, MS Store, Chocolatey, Scoop, WSL2, Dev Tools | [Releases](https://github.com/farshad-sadri/QuietPatch/releases) · [Download Source ZIP](https://github.com/farshad-sadri/QuietPatch/archive/refs/heads/main.zip) |
 | **macOS (Apple Silicon & Intel)** | 🚧 Coming Soon | `softwareupdate`, Homebrew, Mac App Store (`mas`), Dev Tools | *Planned* |
 | **Linux (Ubuntu / Debian / Fedora / Arch)** | 🚧 Coming Soon | `apt` / `dnf` / `pacman`, Flatpak, Snap, `fwupd`, Dev Tools | *Planned* |
 
@@ -86,11 +88,12 @@ QuietPatch is designed to grow into a multi-platform updater — Windows is read
 <a id="quick-start"></a>
 ## 🚀 Quick Start (Windows)
 
-1. **Download & extract** the ZIP archive anywhere (for example, your `Downloads` folder).
+1. **Download & extract** the latest release ZIP from [Releases](https://github.com/farshad-sadri/QuietPatch/releases) into any folder (for example, your `Downloads` folder).
 2. **Double-click `install.cmd`.**
-   - Copies the scripts to `%LOCALAPPDATA%\QuietPatch`.
-   - Unblocks the copied scripts so Windows does not block downloaded files.
-   - Adds `patch-all` to your User `PATH` so you can run it from anywhere.
+   - Requests Administrator permission **once** to install executable scripts into the tamper-protected **`C:\Program Files\QuietPatch`** directory (not writable by non-admin apps).
+   - Unblocks **only** QuietPatch's own copied files so Windows does not block downloaded scripts.
+   - Adds `C:\Program Files\QuietPatch` to the **Machine `PATH`** (preventing non-admin `PATH` hijacking) and removes any legacy `v1.0.0` scripts and User `PATH` entry from `%LOCALAPPDATA%\QuietPatch`.
+   - Stores your editable `exclusions.txt` and logs separately under **`%LOCALAPPDATA%\QuietPatch`**.
    - Optionally creates a **Zero-UAC** Scheduled Task named `QuietPatch` (runs daily at 3:00 AM and lets you trigger updates anytime with zero Administrator popups).
 3. **Run updates** from PowerShell, Command Prompt, or **`Win + R`**:
 
@@ -121,21 +124,21 @@ Adobe
 
 ### Execution Pipeline (Under the Hood)
 
-1. **Environment Refresh & Pre-Elevation User-Space Pass:** Refreshes `PATH` from both `Machine` and `User` registry scopes. When run non-elevated (without `-NoElevate`), QuietPatch updates user-context tools (`Scoop` and `VS Code` extensions) *before* requesting Administrator privileges, storing VS Code diff output in `%LOCALAPPDATA%\QuietPatch\logs\user-tools-pending.txt` so the elevated child merges it into the final report.
-2. **Single-Elevation / Zero-UAC Privilege Model:** Elevates **once** via `Start-Process -Verb RunAs` (`-ElevatedChild -SkipUserTools`) so installers do not repeatedly trigger UAC prompts. When the optional `QuietPatch` Scheduled Task is enabled (`LogonType Interactive`, `RunLevel Highest`, daily at 3:00 AM), runs execute with zero prompts.
-3. **GUI App Snapshot:** Before any updater runs, `Get-RunningGuiApps` records desktop processes with `MainWindowHandle != 0` (excluding system hosts, terminals, shells, and updater binaries such as `explorer`, `powershell`, `pwsh`, `cmd`, `conhost`, `WindowsTerminal`, `UniGetUI`, `winget`, `choco`, and `msiexec`).
+1. **Environment Refresh & Pre-Elevation User-Space Pass:** Refreshes `PATH` from both `Machine` and `User` registry scopes. When run non-elevated (without `-NoElevate`), QuietPatch updates user-context tools (`Scoop`, `VS Code` extensions, and user-installed `python`/`npm`) *before* requesting Administrator privileges, storing results in `%LOCALAPPDATA%\QuietPatch\logs\user-tools-pending.txt` so the elevated child merges them into the final report.
+2. **Hardened Single-Elevation / Zero-UAC Privilege Model:** Scripts run from the admin-protected `C:\Program Files\QuietPatch` directory and invoke `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe` explicitly. QuietPatch elevates **once** via `Start-Process -Verb RunAs` (`-ElevatedChild -SkipUserTools`) and refuses to execute user-writable binaries while elevated. When the optional `QuietPatch` Scheduled Task is enabled (`LogonType Interactive`, `RunLevel Highest`, daily at 3:00 AM), runs execute with zero prompts.
+3. **GUI App Snapshot:** Before any updater runs, `Get-RunningGuiApp` records desktop processes with `MainWindowHandle != 0` (excluding system hosts, terminals, shells, and updater binaries such as `explorer`, `powershell`, `pwsh`, `cmd`, `conhost`, `WindowsTerminal`, `UniGetUI`, `winget`, `choco`, and `msiexec`).
 4. **8-Step Update Pipeline:**
 
 | Step | Component | Underlying API / Command | Key Behavior |
 | :---: | :--- | :--- | :--- |
 | **1** | **Microsoft Defender** | `Update-MpSignature`, `Get-MpComputerStatus` | Compares antivirus signature version before and after update |
-| **2** | **WinGet & MS Store** | `winget source update`, `winget upgrade`, `winget pin add --blocking` | Runs default and explicit `msstore` passes with live progress, blocking pins for exclusions, and per-package fallback (`--log`) if pinning fails |
+| **2** | **WinGet & MS Store** | Verified `winget.exe` (`App Execution Alias`) | Runs default and explicit `msstore` passes with live progress, package ID validation, blocking pins for exclusions, and per-package fallback (`--log`) if pinning fails |
 | **3** | **Store Background Scan** | CIM `MDM_EnterpriseModernAppManagement_AppManagement01.UpdateScanMethod` | Triggers Windows Store's native asynchronous updater for inbox apps |
-| **4** | **Chocolatey** | `choco outdated -r`, `choco pin add`, `choco upgrade all -y` | Auto-detects `choco` in `PATH`, `%LOCALAPPDATA%\UniGetUI\Chocolatey\bin\`, or `C:\ProgramData\chocolatey\bin\`; applies pins and `--except=` |
-| **5** | **WSL2 Kernel** | `wsl --status`, `wsl --version`, `wsl --update` | Skipped safely when WSL is absent or not enabled |
-| **6** | **Developer Tools** | `python -m pip`, `npm outdated/update -g`, `dotnet tool update --all --global`, `code --update-extensions` | Plus `scoop update` / `scoop update *` executed in user context before elevation |
+| **4** | **Chocolatey** | `choco outdated -r`, `choco pin add`, `choco upgrade all -y` | While elevated, only runs `choco.exe` from an admin-only ACL directory (`C:\ProgramData\chocolatey`); applies pins and `--except=` |
+| **5** | **WSL2 Kernel** | `%SystemRoot%\System32\wsl.exe` (or `%ProgramFiles%\WSL\wsl.exe`) | Invoked from explicit system path; skipped safely when WSL is absent or not enabled |
+| **6** | **Developer Tools** | `python -m pip`, `npm outdated/update -g`, `dotnet tool update --all --global`, `code --update-extensions` | User-writable tools run before elevation; elevated pass executes only tools in protected system paths |
 | **7** | **Windows Security & OS** | Native WUA COM API (`Microsoft.Update.Session`) | Queries `IsInstalled=0 and Type='Software' and IsHidden=0`, downloads and installs each update individually with `Write-Progress`, tracks `RebootRequired`, **never forces a restart** |
-| **8** | **Reopen Closed Apps** | `Get-StartApps`, `Get-AppxPackage`, `explorer.exe` | Restores desktop apps and Store apps (`shell:AppsFolder\<AppID>`) in normal non-elevated user context |
+| **8** | **Reopen Closed Apps** | `Get-StartApps`, `Get-AppxPackage`, `%SystemRoot%\explorer.exe` | Restores desktop apps and Store apps (`shell:AppsFolder\<AppID>`) in normal non-elevated user context |
 
 ### CLI Flags Reference
 
@@ -145,15 +148,16 @@ Adobe
 | `patch-all` | `-IncludeUnknown` | Passes `--include-unknown` to `winget upgrade` (exclusions still enforced) |
 | `patch-all` | `-NoPause` *(alias: `-AutoClose`)* | Exits immediately when finished without waiting for Enter |
 | `patch-all` | `-NoElevate` | Runs without requesting Administrator privileges (skips Windows Update) |
-| `patch-all` | `-Version` | Prints the installed QuietPatch version (`QuietPatch v1.0.0`) and exits |
+| `patch-all` | `-Version` | Prints the installed QuietPatch version (`QuietPatch v1.1.0`) and exits |
 | `install.ps1` | `-SkipTask` | Installs files and updates `PATH` without prompting for the Scheduled Task |
 | `install.ps1` | `-NoPause` | Closes automatically after installation finishes |
 | `uninstall.ps1` | `-NoPause` | Closes automatically after uninstallation finishes |
 
 ### Exclusions Engine (`exclusions.txt`)
 
-- Reads non-empty, non-comment (`#`) lines from `exclusions.txt` next to `patch-all.ps1` and escapes them into a case-insensitive regex matched against both package **Name** and **ID**.
-- Applies blocking pins in WinGet (`winget pin add --id <id> --blocking`) and Chocolatey (`choco pin add -n="<id>"` plus `--except=...`).
+- Checks `%LOCALAPPDATA%\QuietPatch\exclusions.txt` first, falling back to `exclusions.txt` next to `patch-all.ps1` for portable runs.
+- Reads non-empty, non-comment (`#`) lines and escapes them into a case-insensitive regex matched against both package **Name** and **ID**.
+- Applies blocking pins in WinGet (`winget pin add --id <id> --blocking`) and Chocolatey (`choco pin add -n="<id>"` plus `--except=...`) after validating package IDs.
 - If a WinGet pin fails, QuietPatch switches automatically to upgrading only non-excluded packages one by one so excluded apps are never touched.
 - `install.ps1` preserves any existing `%LOCALAPPDATA%\QuietPatch\exclusions.txt` on reinstall or upgrade.
 
@@ -161,18 +165,21 @@ Adobe
 
 - Logs are saved to `%LOCALAPPDATA%\QuietPatch\logs\quietpatch-YYYYMMDD-HHMMSS.log` (and `winget-YYYYMMDD-HHMMSS.log` when single-package WinGet fallback logging runs).
 - Deliberately avoids `Start-Transcript` so native WinGet and Chocolatey live download progress bars render properly.
-- Uses structured diff tags: `[PENDING]`, `[UPDATED]`, `[NOT UPDATED]`, `[EXCLUDED]`, `[PINNED]`, and `[FAILED]`, followed by a formatted summary table and a reboot notice whenever `RebootRequired` is set.
+- Uses structured diff tags: `[PENDING]`, `[UPDATED]`, `[NOT UPDATED]`, `[EXCLUDED]`, `[PINNED]`, `[SKIPPED - Security]`, and `[FAILED]`, followed by a formatted summary table and a reboot notice whenever `RebootRequired` is set.
 - Automatically keeps the **40 most recent** `.log` files and prunes older ones.
 
 ### File Layout & Compatibility
 
-| File | Purpose |
+| File / Path | Purpose |
 | :--- | :--- |
-| `install.cmd` / `install.ps1` | User-scoped installer, `Unblock-File`, `PATH` registration, optional `QuietPatch` Scheduled Task |
-| `patch-all.cmd` / `patch-all.ps1` | Main 8-step updater engine, progress display, exclusions, diff logger, app restorer |
-| `uninstall.cmd` / `uninstall.ps1` | Removes Scheduled Task, `PATH` entry, and `%LOCALAPPDATA%\QuietPatch` |
-| `exclusions.txt` | User-editable package exclusion list |
-| `VERSION` / `CHANGELOG.md` | Current release number (`1.0.0`) and Keep a Changelog history |
+| `install.cmd` / `install.ps1` | Admin-protected installer (`C:\Program Files\QuietPatch`), Machine `PATH`, legacy `v1.0.0` cleanup, optional `QuietPatch` Scheduled Task |
+| `patch-all.cmd` / `patch-all.ps1` | Main 8-step updater engine with privilege separation, tool-path validation, exclusions, diff logger, and app restorer |
+| `uninstall.cmd` / `uninstall.ps1` | Removes Scheduled Task, Machine/User `PATH` entries, `C:\Program Files\QuietPatch`, and `%LOCALAPPDATA%\QuietPatch` |
+| `exclusions.txt` | User-editable package exclusion list stored at `%LOCALAPPDATA%\QuietPatch\exclusions.txt` |
+| `SECURITY.md` | Security policy, threat model, release verification guide, and private vulnerability reporting |
+| `PSScriptAnalyzerSettings.psd1` | Microsoft PSScriptAnalyzer configuration used by CI |
+| `.github/workflows/` | SHA-pinned `security-ci.yml`, `scorecard.yml`, and `release.yml` pipelines |
+| `VERSION` / `CHANGELOG.md` | Current release number (`1.1.0`) and Keep a Changelog history |
 
 - **OS:** Windows 10 or Windows 11
 - **Shell:** Windows PowerShell 5.1+ (built into Windows)
@@ -183,27 +190,42 @@ Adobe
 <a id="security"></a>
 ## 🔒 Security & How to Verify
 
+Full threat model, architecture details, and vulnerability reporting instructions are documented in **[SECURITY.md](SECURITY.md)**.
+
 ### Why QuietPatch Is Safe by Design
 
-- **100% plain-text scripts:** Contains zero compiled `.exe` or `.dll` binaries — every line that runs on your computer is readable before you run it.
-- **Zero hardcoded URLs & zero telemetry:** QuietPatch contacts no custom servers and collects no analytics; it only invokes official OS APIs and package managers already on your system.
-- **Zero obfuscation or remote execution:** No Base64 payloads, no `Invoke-Expression`, and no `Invoke-WebRequest` downloads.
-- **Least-privilege design:** User-space tools (`Scoop`, `VS Code` extensions) run before elevation, and closed GUI apps reopen via `explorer.exe` as your normal desktop user — never as Administrator.
-- **Transparent & fully reversible:** Every run writes a full local log, and `uninstall.cmd` removes the Scheduled Task, `PATH` entry, and installed files completely.
+- **Admin-protected install (`C:\Program Files\QuietPatch`):** Scripts executed by Administrator runs or the nightly Scheduled Task are writable only by Administrators and registered in **Machine `PATH`**, closing local privilege escalation risks.
+- **Explicit system binaries & anti-`PATH`-hijacking:** `.cmd` wrappers and `.ps1` scripts invoke `powershell.exe`, `explorer.exe`, and `wsl.exe` from explicit Windows system directories (`%SystemRoot%\System32` / `%SystemRoot%`, or `%ProgramFiles%\WSL\wsl.exe`).
+- **WinGet alias validation & Chocolatey ACL checks:** `winget.exe` is verified as a 0-byte Windows MSIX App Execution Alias (`ReparsePoint` with empty `LinkType`), and `choco.exe` runs as Admin only when its directory ACL grants write access exclusively to trusted admin/system SIDs (`SYSTEM`, `Administrators`, `TrustedInstaller`).
+- **Strict privilege separation:** User-writable tools (`Scoop`, `VS Code` extensions, user-installed `python`/`npm`) run **before** UAC elevation. While elevated, QuietPatch refuses to execute user-writable binaries.
+- **100% plain-text, zero binaries, zero URLs:** No `.exe`/`.dll` files, no hardcoded URLs, no web downloaders, no Base64 payloads, no `Invoke-Expression`, and no telemetry.
+
+### Automated Verification on GitHub (Live Badges)
+
+- **Security CI (`.github/workflows/security-ci.yml`):** Every push and PR runs Microsoft **PSScriptAnalyzer**, a zero-binary check, a forbidden-pattern scan, PowerShell AST syntax parsing, and version consistency validation.
+- **OpenSSF Scorecard (`.github/workflows/scorecard.yml`):** Weekly and push-triggered supply-chain security scoring published to GitHub Code Scanning and the badge above.
+- **Verified Releases (`.github/workflows/release.yml`):** Tagged releases (`v*`) are built exclusively by GitHub Actions, hashed into `SHA256SUMS.txt`, and signed with **GitHub Artifact Attestations (SLSA Build Provenance)**. When `VT_API_KEY` is configured, the release ZIP is also uploaded to **VirusTotal** and linked in the release notes.
 
 ### How to Check It Yourself (Before Installing)
 
-1. **Read the source directly:** Open `install.ps1` (~104 lines), `uninstall.ps1` (~55 lines), and `patch-all.ps1` in Notepad or VS Code. Everything is straightforward, readable PowerShell.
-2. **Run a 1-line PowerShell audit check** inside the extracted folder. It checks all `.ps1` and `.cmd` files for hardcoded URLs, web downloaders, or obfuscated execution — **the output must be empty**:
+1. **Verify SLSA build provenance (GitHub CLI):**
 
 ```powershell
-Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Invoke-RestMethod|Invoke-Expression|\biex\b|\birm\b|EncodedCommand|FromBase64String|DownloadString|DownloadFile'
+gh attestation verify QuietPatch-v1.1.0.zip --repo farshad-sadri/QuietPatch
 ```
 
-3. **Scan & verify checksums:** Right-click the folder and choose **Scan with Microsoft Defender**, optionally upload any `.ps1`/`.cmd` file to [VirusTotal](https://www.virustotal.com/), and compute SHA-256 hashes if you want to record or compare files:
+2. **Verify SHA-256 checksums against `SHA256SUMS.txt`:**
 
 ```powershell
-Get-FileHash *.ps1,*.cmd -Algorithm SHA256
+Get-FileHash .\QuietPatch-v1.1.0.zip -Algorithm SHA256
+Get-FileHash .\*.ps1, .\*.cmd -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt
+```
+
+3. **Run the 1-line PowerShell audit check** inside the extracted folder — **the output must be empty**:
+
+```powershell
+Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Invoke-RestMethod|Invoke-Expression|\biex\b|\birm\b|EncodedCommand|FromBase64String|DownloadString|DownloadFile|Net\.WebClient|Start-BitsTransfer'
 ```
 
 4. **Start conservatively:** Answer **`N`** when `install.cmd` offers to create the Scheduled Task, or test non-elevated app checks first without installing OS updates:
@@ -212,14 +234,14 @@ Get-FileHash *.ps1,*.cmd -Algorithm SHA256
 .\patch-all.ps1 -NoElevate -SkipWindowsUpdate
 ```
 
-> **Note on Windows SmartScreen / downloaded-file warnings:** Because QuietPatch is a free community script without a commercial EV code-signing certificate, Windows may mark downloaded `.ps1`/`.cmd` files as coming from the internet. `install.ps1` calls `Unblock-File` **only** on its own copied files inside `%LOCALAPPDATA%\QuietPatch` after copying them — never system-wide.
+> **Note on Windows Authenticode code signing:** Because QuietPatch is a free open-source script without a paid commercial EV certificate, its `.ps1` files are not currently signed with a commercial Authenticode certificate (free open-source signing via **SignPath.io** is on our roadmap — see [SECURITY.md](SECURITY.md)). Plain-text source inspection, PSScriptAnalyzer CI, OpenSSF Scorecard, `SHA256SUMS.txt`, and GitHub SLSA Attestations provide transparent end-to-end verification in the meantime.
 
 ---
 
 <a id="uninstall"></a>
 ## 🗑️ Uninstall
 
-Double-click **`uninstall.cmd`** (in the extracted folder or `%LOCALAPPDATA%\QuietPatch`). It removes the `QuietPatch` Scheduled Task, cleans up your User `PATH`, and deletes `%LOCALAPPDATA%\QuietPatch`.
+Double-click **`uninstall.cmd`** (in the extracted folder or `C:\Program Files\QuietPatch`). It requests Administrator permission once, removes the `QuietPatch` Scheduled Task, cleans up the Machine `PATH` (and any legacy User `PATH`), and deletes both `C:\Program Files\QuietPatch` and `%LOCALAPPDATA%\QuietPatch`.
 
 ---
 

@@ -1,0 +1,125 @@
+name: Security CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  psscriptanalyzer:
+    name: PSScriptAnalyzer
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Install PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Force -SkipPublisherCheck
+
+      - name: Run PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $findings = @(Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1)
+          if ($findings.Count -gt 0) {
+            $findings | Format-Table -AutoSize
+            throw "PSScriptAnalyzer reported $($findings.Count) finding(s)."
+          }
+          Write-Host 'PSScriptAnalyzer passed with 0 findings.' -ForegroundColor Green
+
+  security-policy-checks:
+    name: Security Policy Checks
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Check zero binaries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $forbiddenExt = @('.exe', '.dll', '.msi', '.cab', '.scr', '.vbs', '.com', '.pif')
+          $binaries = @(
+            Get-ChildItem -Path . -Recurse -File |
+              Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' -and $forbiddenExt -contains $_.Extension.ToLowerInvariant() }
+          )
+          if ($binaries.Count -gt 0) {
+            $binaries | Select-Object -ExpandProperty FullName | Write-Host
+            throw "Found $($binaries.Count) forbidden binary/script file(s)."
+          }
+          Write-Host 'Zero-binary check passed.' -ForegroundColor Green
+
+      - name: Check forbidden patterns in scripts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pattern = 'http://|https://|Invoke-WebRequest|Invoke-RestMethod|Invoke-Expression|\biex\b|\birm\b|EncodedCommand|FromBase64String|DownloadString|DownloadFile|Net\.WebClient|Start-BitsTransfer'
+          $scripts = Get-ChildItem -Path . -Include '*.ps1', '*.cmd' -Recurse -File |
+            Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }
+          $hits = @($scripts | Select-String -Pattern $pattern)
+          if ($hits.Count -gt 0) {
+            $hits | Format-Table -AutoSize Path, LineNumber, Line
+            throw "Forbidden pattern check found $($hits.Count) match(es)."
+          }
+          Write-Host 'Forbidden-pattern scan passed with 0 matches.' -ForegroundColor Green
+
+      - name: Check PowerShell AST syntax
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $psFiles = Get-ChildItem -Path . -Filter '*.ps1' -Recurse -File |
+            Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }
+          $totalErrors = 0
+          foreach ($file in $psFiles) {
+            $tokens = $null
+            $errors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors)
+            if ($errors.Count -gt 0) {
+              $totalErrors += $errors.Count
+              foreach ($err in $errors) {
+                Write-Host "$($file.Name):$($err.Extent.StartLineNumber): $($err.Message)" -ForegroundColor Red
+              }
+            }
+          }
+          if ($totalErrors -gt 0) {
+            throw "PowerShell AST parser reported $totalErrors syntax error(s)."
+          }
+          Write-Host 'PowerShell AST parse check passed.' -ForegroundColor Green
+
+      - name: Check version consistency
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $versionFile = (Get-Content -LiteralPath '.\VERSION' -Raw).Trim()
+          $patchText = Get-Content -LiteralPath '.\patch-all.ps1' -Raw
+          $installText = Get-Content -LiteralPath '.\install.ps1' -Raw
+
+          if ($patchText -notmatch "\`$script:QuietPatchVersion\s*=\s*'([^']+)'") {
+            throw 'Could not extract QuietPatchVersion from patch-all.ps1.'
+          }
+          $patchVer = $Matches[1]
+
+          if ($installText -notmatch "\`$quietPatchVersion\s*=\s*'([^']+)'") {
+            throw 'Could not extract quietPatchVersion from install.ps1.'
+          }
+          $installVer = $Matches[1]
+
+          $cliOutput = (& .\patch-all.ps1 -Version).Trim()
+          $expectedCli = "QuietPatch v$versionFile"
+
+          if ($patchVer -ne $versionFile -or $installVer -ne $versionFile -or $cliOutput -ne $expectedCli) {
+            throw "Version mismatch: VERSION='$versionFile', patch-all.ps1='$patchVer', install.ps1='$installVer', CLI='$cliOutput'."
+          }
+          Write-Host "Version consistency check passed: $cliOutput" -ForegroundColor Green

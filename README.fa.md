@@ -1,17 +1,21 @@
 <div style="direction:rtl;">
 
-# QuietPatch (آپدیت‌کننده بی‌صدا و خودکار سیستم)
+<div align="center">
+  <img src="assets/logo.svg" alt="QuietPatch Logo" width="128">
+  <h1>QuietPatch (آپدیت‌کننده بی‌صدا و خودکار سیستم)</h1>
+  <p><a href="README.md">English</a> | <strong>فارسی</strong></p>
+</div>
 
-[English](README.md) | **فارسی**
+![Version](https://img.shields.io/badge/version-1.1.0-131e29)
+[![Security CI](https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml/badge.svg)](https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/farshad-sadri/QuietPatch/badge)](https://scorecard.dev/viewer/?uri=github.com/farshad-sadri/QuietPatch)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%26%20Linux%20(Soon)-131e29?logo=windows&logoColor=8ce831)
+![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-1d9e49?logo=powershell&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-22c55e)
+![Dependencies](https://img.shields.io/badge/dependencies-none-22c55e)
+![Audit](https://img.shields.io/badge/source-100%25%20Plain--Text%20Scripts-1d9e49)
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
-![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%26%20Linux%20(Soon)-0078D6?logo=windows&logoColor=white)
-![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?logo=powershell&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
-![Audit](https://img.shields.io/badge/source-100%25%20Plain--Text%20Scripts-10B981)
-
-> **QuietPatch** یک ابزار متن‌باز و تک‌دستوری است که سیستم‌عامل، آنتی‌ویروس و تمام برنامه‌های نصب‌شده را **فقط از منابع رسمی و استاندارد** به‌روز نگه می‌دارد — بی‌صدا، ایمن و بدون نیاز به نصب هیچ برنامه اضافه‌ای.
+> **QuietPatch** یک ابزار متن‌باز و تک‌دستوری است که سیستم‌عامل، آنتی‌ویروس و تمام برنامه‌های نصب‌شده را **فقط از منابع رسمی و استاندارد** به‌روز نگه می‌دارد — بی‌صدا، ایمن، مقاوم در برابر دستکاری و بدون نیاز به نصب هیچ برنامه اضافه‌ای.
 
 ---
 
@@ -79,7 +83,7 @@
 
 | سیستم‌عامل | وضعیت | منابع آپدیت | لینک دانلود |
 | :--- | :---: | :--- | :--- |
-| **Windows (10 / 11)** | ✅ آماده (`v1.0.0`) | Windows Update، Defender، WinGet، MS Store، Chocolatey، Scoop، WSL2، ابزارهای توسعه | [دانلود ZIP](https://github.com/farshad-sadri/QuietPatch/archive/refs/heads/main.zip) · [انتشارها (Releases)](https://github.com/farshad-sadri/QuietPatch/releases) |
+| **Windows (10 / 11)** | ✅ آماده (`v1.1.0`) | Windows Update، Defender، WinGet، MS Store، Chocolatey، Scoop، WSL2، ابزارهای توسعه | [انتشارها (Releases)](https://github.com/farshad-sadri/QuietPatch/releases) · [دانلود سورس ZIP](https://github.com/farshad-sadri/QuietPatch/archive/refs/heads/main.zip) |
 | **macOS (Apple Silicon & Intel)** | 🚧 به‌زودی | `softwareupdate`، Homebrew، Mac App Store (`mas`)، ابزارهای توسعه | *در دست برنامه‌ریزی* |
 | **Linux (Ubuntu / Debian / Fedora / Arch)** | 🚧 به‌زودی | `apt` / `dnf` / `pacman`، Flatpak، Snap، `fwupd`، ابزارهای توسعه | *در دست برنامه‌ریزی* |
 
@@ -88,11 +92,12 @@
 <a id="quick-start"></a>
 ## 🚀 شروع سریع (ویندوز)
 
-۱. فایل **ZIP** را دانلود و در هر پوشه‌ای (مثلاً `Downloads`) از حالت فشرده خارج (**Extract**) کنید.
+۱. آخرین نسخه را از صفحه [Releases](https://github.com/farshad-sadri/QuietPatch/releases) دانلود و در هر پوشه‌ای (مثلاً `Downloads`) از حالت فشرده خارج (**Extract**) کنید.
 ۲. روی فایل **`install.cmd`** دابل‌کلیک کنید:
-   - فایل‌ها را در `%LOCALAPPDATA%\QuietPatch` کپی می‌کند.
-   - فایل‌های کپی‌شده را Unblock می‌کند تا ویندوز به دلیل دانلود از اینترنت بلاکشان نکند.
-   - دستور `patch-all` را به `PATH` کاربر اضافه می‌کند تا از هر جایی اجرا شود.
+   - فقط **یک بار** دسترسی Administrator می‌گیرد تا فایل‌های اجرایی را در پوشه محافظت‌شده **`C:\Program Files\QuietPatch`** نصب کند (غیرقابل ویرایش برای برنامه‌های عادی/غیرادمین).
+   - فقط فایل‌های کپی‌شده خودش را `Unblock-File` می‌کند تا ویندوز به دلیل دانلود از اینترنت بلاکشان نکند.
+   - مسیر `C:\Program Files\QuietPatch` را به **Machine `PATH`** اضافه می‌کند تا امکان `PATH Hijacking` وجود نداشته باشد و اسکریپت‌های قدیمی نسخه `v1.0.0` را از `%LOCALAPPDATA%\QuietPatch` پاک‌سازی می‌کند.
+   - تنظیمات کاربر (`exclusions.txt`) و لاگ‌ها را به‌صورت جداگانه در `%LOCALAPPDATA%\QuietPatch` نگه می‌دارد.
    - در صورت تمایل یک تسک خودکار **Zero-UAC** به نام `QuietPatch` می‌سازد (اجرای روزانه ساعت ۳ صبح + امکان اجرای دستی بدون پنجره Administrator).
 ۳. از داخل PowerShell، Command Prompt یا **`Win + R`** این دستور را بزنید:
 
@@ -123,21 +128,21 @@ Adobe
 
 ### جریان اجرا (پشت صحنه)
 
-۱. **بازخوانی `PATH` و آپدیت ابزارهای کاربری پیش از Elevation:** متغیر `PATH` از هر دو بخش `Machine` و `User` رجیستری بازخوانی می‌شود. در اجرای غیرادمین (بدون `-NoElevate`)، ابزارهای فضای کاربر (`Scoop` و افزونه‌های `VS Code`) *قبل از* درخواست دسترسی Administrator آپدیت می‌شوند و نتیجه افزونه‌های VS Code در `%LOCALAPPDATA%\QuietPatch\logs\user-tools-pending.txt` ذخیره شده تا در گزارش نهایی ادغام شود.
-۲. **مدل دسترسی (یک‌بار Elevation یا Zero-UAC):** فقط **یک بار** با `Start-Process -Verb RunAs` (`-ElevatedChild -SkipUserTools`) ارتقا می‌یابد تا پیام‌های UAC پشت سر هم ظاهر نشوند. با فعال‌سازی تسک زمان‌بندی‌شده اختیاری `QuietPatch` (`LogonType Interactive`، `RunLevel Highest`، روزانه ساعت ۳ صبح)، اجرا کاملاً بدون پنجره UAC انجام می‌شود.
-۳. **ثبت لیست برنامه‌های باز گرافیکی:** تابع `Get-RunningGuiApps` پیش از شروع آپدیت‌ها، پردازش‌های دارای پنجره فعال (`MainWindowHandle != 0`) را به‌جز پردازش‌های سیستمی، ترمینال‌ها و آپدیترها (`explorer`، `powershell`، `pwsh`، `cmd`، `conhost`، `WindowsTerminal`، `UniGetUI`، `winget`، `choco`، `msiexec`) ذخیره می‌کند.
+۱. **بازخوانی `PATH` و آپدیت ابزارهای کاربری پیش از Elevation:** متغیر `PATH` از هر دو بخش `Machine` و `User` رجیستری بازخوانی می‌شود. در اجرای غیرادمین (بدون `-NoElevate`)، ابزارهای فضای کاربر (`Scoop`، افزونه‌های `VS Code` و نسخه‌های کاربری `python`/`npm`) *قبل از* درخواست دسترسی Administrator آپدیت می‌شوند و نتیجه آن‌ها در `%LOCALAPPDATA%\QuietPatch\logs\user-tools-pending.txt` ذخیره شده تا در گزارش نهایی ادغام شود.
+۲. **مدل دسترسی امن (یک‌بار Elevation یا Zero-UAC):** اسکریپت‌ها از پوشه محافظت‌شده `C:\Program Files\QuietPatch` و با فراخوانی صریح `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe` اجرا می‌شوند. فقط **یک بار** با `Start-Process -Verb RunAs` (`-ElevatedChild -SkipUserTools`) ارتقا می‌یابد و در حالت ادمین اجازه اجرای ابزارهای داخل پوشه‌های قابل‌ویرایش کاربر را نمی‌دهد.
+۳. **ثبت لیست برنامه‌های باز گرافیکی:** تابع `Get-RunningGuiApp` پیش از شروع آپدیت‌ها، پردازش‌های دارای پنجره فعال (`MainWindowHandle != 0`) را به‌جز پردازش‌های سیستمی، ترمینال‌ها و آپدیترها (`explorer`، `powershell`، `pwsh`، `cmd`، `conhost`، `WindowsTerminal`، `UniGetUI`، `winget`، `choco`، `msiexec`) ذخیره می‌کند.
 ۴. **خط لوله ۸ مرحله‌ای آپدیت:**
 
 | مرحله | بخش | API / دستور داخلی | رفتار کلیدی |
 | :---: | :--- | :--- | :--- |
 | **۱** | **Microsoft Defender** | `Update-MpSignature`، `Get-MpComputerStatus` | مقایسه نسخه امضاهای ضدویروس قبل و بعد از به‌روزرسانی |
-| **۲** | **WinGet و MS Store** | `winget source update`، `winget upgrade`، `winget pin add --blocking` | اجرای منبع پیش‌فرض و `msstore` با پراگرس‌بار زنده، پین کردن موارد مستثنی و حالت fallback تک‌به‌تک (`--log`) در صورت خطای پین |
+| **۲** | **WinGet و MS Store** | مسیر تأییدشده `winget.exe` (`App Execution Alias`) | اجرای منبع پیش‌فرض و `msstore` با پراگرس‌بار زنده، اعتبارسنجی شناسه، پین کردن موارد مستثنی و حالت fallback تک‌به‌تک |
 | **۳** | **اسکن پس‌زمینه استور** | CIM `MDM_EnterpriseModernAppManagement_AppManagement01.UpdateScanMethod` | فعال‌سازی آپدیتر بومی و ناهمگام Microsoft Store برای برنامه‌های پیش‌فرض |
-| **۴** | **Chocolatey** | `choco outdated -r`، `choco pin add`، `choco upgrade all -y` | شناسایی خودکار از `PATH`، مسیر `UniGetUI` یا `C:\ProgramData\chocolatey\bin\`؛ اعمال پین و `--except=` |
-| **۵** | **کرنل WSL2** | `wsl --status`، `wsl --version`، `wsl --update` | در صورت نصب‌نبودن یا غیرفعال‌بودن WSL بدون خطا رد می‌شود |
-| **۶** | **ابزارهای برنامه‌نویسی** | `python -m pip`، `npm outdated/update -g`، `dotnet tool update --all --global`، `code --update-extensions` | به‌علاوه `scoop update` / `scoop update *` پیش از Elevation |
+| **۴** | **Chocolatey** | `choco outdated -r`، `choco pin add`، `choco upgrade all -y` | در حالت ادمین فقط اگر مسیر `C:\ProgramData\chocolatey` دارای ACL محافظت‌شده (فقط ادمین) باشد اجرا می‌شود |
+| **۵** | **کرنل WSL2** | `%SystemRoot%\System32\wsl.exe` (یا `%ProgramFiles%\WSL\wsl.exe`) | فراخوانی از مسیر صریح سیستمی؛ در صورت نصب‌نبودن یا غیرفعال‌بودن WSL بدون خطا رد می‌شود |
+| **۶** | **ابزارهای برنامه‌نویسی** | `python -m pip`، `npm outdated/update -g`، `dotnet tool update --all --global`، `code --update-extensions` | ابزارهای کاربری پیش از Elevation اجرا می‌شوند؛ در حالت ادمین فقط مسیرهای محافظت‌شده اجرا می‌شوند |
 | **۷** | **آپدیت‌های امنیتی ویندوز** | WUA COM API بومی (`Microsoft.Update.Session`) | جستجو با فیلتر `IsInstalled=0 and Type='Software' and IsHidden=0`، دانلود و نصب تک‌به‌تک با `Write-Progress`، ثبت `RebootRequired` و **بدون ری‌استارت اجباری** |
-| **۸** | **باز کردن مجدد برنامه‌ها** | `Get-StartApps`، `Get-AppxPackage`، `explorer.exe` | بازگشایی برنامه‌های دسکتاپ و استور (`shell:AppsFolder\<AppID>`) در سطح کاربر عادی (غیرادمین) |
+| **۸** | **باز کردن مجدد برنامه‌ها** | `Get-StartApps`، `Get-AppxPackage`، `%SystemRoot%\explorer.exe` | بازگشایی برنامه‌های دسکتاپ و استور (`shell:AppsFolder\<AppID>`) در سطح کاربر عادی (غیرادمین) |
 
 ### مرجع کامل سوئیچ‌های خط فرمان (CLI)
 
@@ -147,34 +152,36 @@ Adobe
 | `patch-all` | `-IncludeUnknown` | ارسال `--include-unknown` به `winget upgrade` (با حفظ کامل `exclusions.txt`) |
 | `patch-all` | `-NoPause` *(نام مستعار: `-AutoClose`)* | خروج فوری در پایان بدون منتظر ماندن برای Enter |
 | `patch-all` | `-NoElevate` | اجرا بدون درخواست دسترسی Administrator (مرحله Windows Update رد می‌شود) |
-| `patch-all` | `-Version` | نمایش نسخه نصب‌شده (`QuietPatch v1.0.0`) و خروج |
+| `patch-all` | `-Version` | نمایش نسخه نصب‌شده (`QuietPatch v1.1.0`) و خروج |
 | `install.ps1` | `-SkipTask` | نصب فایل‌ها و تنظیم `PATH` بدون پرسیدن درباره ساخت تسک زمان‌بندی‌شده |
 | `install.ps1` | `-NoPause` | بسته‌شدن خودکار پنجره بعد از اتمام نصب |
 | `uninstall.ps1` | `-NoPause` | بسته‌شدن خودکار پنجره بعد از اتمام حذف |
 
 ### موتور استثناها (`exclusions.txt`)
 
-- خطوط غیرخالی و غیرتوضیح (`#`) از فایل `exclusions.txt` کنار `patch-all.ps1` خوانده و به‌صورت regex بدون حساسیت به حروف بزرگ/کوچک روی **نام (`Name`)** و **شناسه (`Id`)** پکیج‌ها بررسی می‌شوند.
+- ابتدا `%LOCALAPPDATA%\QuietPatch\exclusions.txt` و در صورت نبودن، فایل `exclusions.txt` کنار `patch-all.ps1` بررسی می‌شود.
+- خطوط غیرخالی و غیرتوضیح (`#`) به‌صورت regex بدون حساسیت به حروف بزرگ/کوچک روی **نام (`Name`)** و **شناسه (`Id`)** پکیج‌ها بررسی می‌شوند.
 - موارد منطبق به‌صورت خودکار در WinGet (`winget pin add --id <id> --blocking`) و Chocolatey (`choco pin add -n="<id>"` به‌همراه `--except=...`) پین می‌شوند.
-- اگر پین کردن در WinGet با خطا مواجه شود، اسکریپت به‌طور خودکار فقط پکیج‌های مجاز را تک‌به‌تک آپدیت می‌کند تا برنامه مستثنی دست‌نخورده بماند.
-- `install.ps1` هنگام نصب مجدد یا ارتقا، فایل `%LOCALAPPDATA%\QuietPatch\exclusions.txt` موجود را حفظ می‌کند.
+- `install.ps1` هنگام نصب مجدد یا ارتقا از نسخه قبلی، فایل `%LOCALAPPDATA%\QuietPatch\exclusions.txt` موجود را حفظ می‌کند.
 
 ### لاگ‌گیری و نگهداری فایل‌ها
 
 - لاگ‌ها در `%LOCALAPPDATA%\QuietPatch\logs\quietpatch-YYYYMMDD-HHMMSS.log` ذخیره می‌شوند (و در حالت fallback تک‌به‌تک WinGet، فایل `winget-YYYYMMDD-HHMMSS.log` نیز ساخته می‌شود).
-- برای نمایش صحیح پراگرس‌بارهای بومی WinGet و Chocolatey، عمداً از `Start-Transcript` استفاده نشده است.
-- وضعیت‌ها با برچسب‌های ساختاریافته `[PENDING]`، `[UPDATED]`، `[NOT UPDATED]`، `[EXCLUDED]`، `[PINNED]` و `[FAILED]` ثبت می‌شوند و در پایان جدول خلاصه و هشدار نیاز به ری‌استارت نمایش داده می‌شود.
+- وضعیت‌ها با برچسب‌های ساختاریافته `[PENDING]`، `[UPDATED]`، `[NOT UPDATED]`، `[EXCLUDED]`، `[PINNED]`، `[SKIPPED - Security]` و `[FAILED]` ثبت می‌شوند.
 - به‌صورت خودکار **۴۰ فایل لاگ آخر** نگه داشته و فایل‌های قدیمی‌تر پاک می‌شوند.
 
 ### ساختار فایل‌ها و پیش‌نیازها
 
-| فایل | کاربرد |
+| فایل / مسیر | کاربرد |
 | :--- | :--- |
-| `install.cmd` / `install.ps1` | نصب‌کننده سطح کاربر، `Unblock-File`، ثبت در `PATH` و ساخت اختیاری تسک `QuietPatch` |
-| `patch-all.cmd` / `patch-all.ps1` | موتور اصلی ۸ مرحله‌ای، نوار پیشرفت، استثناها، لاگ تفاضلی و بازگشایی برنامه‌ها |
-| `uninstall.cmd` / `uninstall.ps1` | حذف تسک زمان‌بندی‌شده، پاک‌سازی `PATH` و حذف `%LOCALAPPDATA%\QuietPatch` |
-| `exclusions.txt` | لیست استثناهای قابل‌ویرایش توسط کاربر |
-| `VERSION` / `CHANGELOG.md` | شماره نسخه فعلی (`1.0.0`) و تاریخچه تغییرات |
+| `install.cmd` / `install.ps1` | نصب‌کننده محافظت‌شده در `C:\Program Files\QuietPatch`، ثبت Machine `PATH`، مهاجرت از `v1.0.0` و ساخت اختیاری تسک `QuietPatch` |
+| `patch-all.cmd` / `patch-all.ps1` | موتور اصلی ۸ مرحله‌ای با تفکیک دسترسی، اعتبارسنجی مسیر ابزارها، استثناها و لاگ تفاضلی |
+| `uninstall.cmd` / `uninstall.ps1` | حذف تسک زمان‌بندی‌شده، پاک‌سازی Machine/User `PATH` و حذف پوشه‌های نصب و داده کاربر |
+| `exclusions.txt` | لیست استثناهای قابل‌ویرایش در `%LOCALAPPDATA%\QuietPatch\exclusions.txt` |
+| `SECURITY.md` | سند کامل سیاست امنیتی، مدل تهدید، نحوه راستی‌آزمایی و گزارش آسیب‌پذیری |
+| `PSScriptAnalyzerSettings.psd1` | تنظیمات تحلیل ایستای خودکار مایکروسافت (PSScriptAnalyzer) |
+| `.github/workflows/` | پایپ‌لاین‌های `security-ci.yml`، `scorecard.yml` و `release.yml` (با پین کردن commit SHA) |
+| `VERSION` / `CHANGELOG.md` | شماره نسخه فعلی (`1.1.0`) و تاریخچه تغییرات |
 
 - **سیستم‌عامل:** ویندوز ۱۰ یا ۱۱
 - **محیط اجرا:** Windows PowerShell 5.1 یا بالاتر (به‌صورت پیش‌فرض روی ویندوز)
@@ -185,27 +192,42 @@ Adobe
 <a id="security"></a>
 ## 🔒 امنیت و نحوه راستی‌آزمایی
 
+مستندات کامل امنیتی و مدل تهدید پروژه در فایل **[SECURITY.md](SECURITY.md)** قرار دارد.
+
 ### چرا QuietPatch از پایه ایمن است؟
 
-- **۱۰۰٪ اسکریپت متنی ساده (Plain-Text):** هیچ فایل باینری `.exe` یا `.dll` داخل پروژه نیست؛ هر خطی که اجرا می‌شود پیش از نصب قابل‌خواندن است.
-- **بدون آدرس اینترنتی ثابت و بدون تله‌متری:** QuietPatch به هیچ سرور اختصاصی وصل نمی‌شود و هیچ داده‌ای جمع‌آوری نمی‌کند؛ فقط APIها و پکیج‌منیجرهای رسمی سیستم شما را صدا می‌زند.
-- **بدون مبهم‌سازی یا اجرای کد از راه دور:** هیچ کد Base64، دستور `Invoke-Expression` یا دانلود با `Invoke-WebRequest` وجود ندارد.
-- **اصل کمترین دسترسی:** ابزارهای فضای کاربر (`Scoop` و افزونه‌های `VS Code`) پیش از ارتقای دسترسی اجرا می‌شوند و برنامه‌های گرافیکی بسته‌شده با `explorer.exe` در سطح کاربر عادی (غیرادمین) باز می‌شوند.
-- **شفاف و کاملاً برگشت‌پذیر:** تمام جزئیات در لاگ محلی ثبت می‌شود و با `uninstall.cmd` همه چیز به‌طور کامل پاک می‌شود.
+- **نصب در مسیر محافظت‌شده (`C:\Program Files\QuietPatch`):** اسکریپت‌هایی که با دسترسی Administrator یا تسک شبانه اجرا می‌شوند فقط توسط ادمین قابل نوشتن هستند و داخل **Machine `PATH`** ثبت می‌شوند تا هیچ برنامه عادی نتواند آن‌ها را دستکاری یا جایگزین کند.
+- **مسیر صریح ابزارهای سیستمی و ضد `PATH Hijacking`:** همه فایل‌های `.cmd` و `.ps1` ابزارهای `powershell.exe`، `explorer.exe` و `wsl.exe` را مستقیماً از پوشه‌های سیستمی ویندوز اجرا می‌کنند.
+- **اعتبارسنجی `winget.exe` و کنترل ACL برای Chocolatey:** `winget.exe` فقط پس از بررسی `App Execution Alias` واقعی (فایل ۰ بایتی با ویژگی `ReparsePoint`) اجرا می‌شود و `choco.exe` در حالت ادمین فقط اگر ACL پوشه‌اش منحصراً به SIDهای معتبر سیستمی/ادمین (`SYSTEM`، `Administrators`، `TrustedInstaller`) اجازه نوشتن بدهد اجرا خواهد شد.
+- **تفکیک دسترسی (Least Privilege):** ابزارهای کاربری (`Scoop`، `VS Code`، `python`/`npm` کاربری) پیش از Elevation اجرا می‌شوند و در حالت ادمین هیچ باینری قابل‌ویرایش توسط کاربر اجرا نمی‌شود.
+- **۱۰۰٪ اسکریپت متنی ساده، صفر باینری، صفر لینک:** هیچ `.exe`/`.dll`، هیچ آدرس اینترنتی ثابت، هیچ کد Base64 و هیچ `Invoke-Expression` در اسکریپت‌ها وجود ندارد.
+
+### بررسی خودکار روی GitHub (Badgeهای زنده)
+
+- **Security CI (`.github/workflows/security-ci.yml`):** روی هر کامیت و PR ابزار رسمی **PSScriptAnalyzer**، چک صفر باینری، اسکن الگوهای خطرناک، بررسی نحوی AST و هم‌خوانی شماره نسخه را اجرا می‌کند.
+- **OpenSSF Scorecard (`.github/workflows/scorecard.yml`):** هر هفته و پس از هر push روی `main` وضعیت امنیتی ریپازیتوری را امتیازدهی و در GitHub Code Scanning منتشر می‌کند.
+- **انتشار تأییدشده (`.github/workflows/release.yml`):** فایل ZIP نسخه‌های رسمی فقط توسط GitHub Actions ساخته شده، با `SHA256SUMS.txt` و **GitHub Artifact Attestation (SLSA Provenance)** همراه می‌شود و در صورت تنظیم کلید `VT_API_KEY`، لینک گزارش **VirusTotal** را نیز در توضیحات Release قرار می‌دهد.
 
 ### چطور پیش از نصب خودتان چک کنید؟
 
-۱. **بررسی مستقیم کدها:** فایل‌های `install.ps1` (حدود ۱۰۴ خط)، `uninstall.ps1` (حدود ۵۵ خط) و `patch-all.ps1` را در Notepad یا VS Code باز کنید. تمام کدها خوانا و شفاف هستند.
-۲. **اجرای یک دستور بررسی خودکار در PowerShell:** این دستور را داخل پوشه استخراج‌شده اجرا کنید تا تمام فایل‌های `.ps1` و `.cmd` را از نظر وجود لینک، دانلود از وب یا کد مبهم‌شده بررسی کند — **خروجی باید کاملاً خالی باشد**:
+۱. **تأیید اصالت ساخت (SLSA Provenance با GitHub CLI):**
 
 ```powershell
-Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Invoke-RestMethod|Invoke-Expression|\biex\b|\birm\b|EncodedCommand|FromBase64String|DownloadString|DownloadFile'
+gh attestation verify QuietPatch-v1.1.0.zip --repo farshad-sadri/QuietPatch
 ```
 
-۳. **اسکن و بررسی هش فایل‌ها:** پوشه را با **Microsoft Defender** اسکن کنید، در صورت تمایل فایل‌های `.ps1`/`.cmd` را در [VirusTotal](https://www.virustotal.com/) بررسی کنید و هش SHA-256 آن‌ها را ببینید:
+۲. **مقایسه هش SHA-256 با فایل `SHA256SUMS.txt`:**
 
 ```powershell
-Get-FileHash *.ps1,*.cmd -Algorithm SHA256
+Get-FileHash .\QuietPatch-v1.1.0.zip -Algorithm SHA256
+Get-FileHash .\*.ps1, .\*.cmd -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt
+```
+
+۳. **اجرای دستور بررسی خودکار داخل پوشه استخراج‌شده (خروجی باید کاملاً خالی باشد):**
+
+```powershell
+Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Invoke-RestMethod|Invoke-Expression|\biex\b|\birm\b|EncodedCommand|FromBase64String|DownloadString|DownloadFile|Net\.WebClient|Start-BitsTransfer'
 ```
 
 ۴. **شروع محتاطانه:** هنگام نصب می‌توانید برای تسک زمان‌بندی‌شده گزینه **`N`** را بزنید، یا ابتدا بدون دسترسی Administrator و بدون آپدیت ویندوز تست کنید:
@@ -214,14 +236,14 @@ Get-FileHash *.ps1,*.cmd -Algorithm SHA256
 .\patch-all.ps1 -NoElevate -SkipWindowsUpdate
 ```
 
-> **توضیح درباره هشدار SmartScreen یا فایل دانلودشده در ویندوز:** چون QuietPatch یک اسکریپت متن‌باز رایگان است و گواهی تجاری EV Code Signing ندارد، ویندوز ممکن است فایل‌های دانلودشده `.ps1`/`.cmd` را علامت‌گذاری کند. اسکریپت `install.ps1` دستور `Unblock-File` را **فقط** روی فایل‌های کپی‌شده خودش داخل `%LOCALAPPDATA%\QuietPatch` اجرا می‌کند و هیچ تنظیم سیستمی را تغییر نمی‌دهد.
+> **توضیح درباره گواهی امضای دیجیتال (Authenticode):** چون QuietPatch یک ابزار متن‌باز رایگان است و فعلاً گواهی تجاری EV ندارد، فایل‌های `.ps1` دارای امضای تجاری نیستند (دریافت امضای رایگان متن‌باز از طریق **SignPath.io** در نقشه راه قرار دارد). تا آن زمان، ترکیب سورس کاملاً خوانا، CI خودکار، OpenSSF Scorecard، فایل `SHA256SUMS.txt` و `SLSA Attestation` شفاف‌ترین روش راستی‌آزمایی است.
 
 ---
 
 <a id="uninstall"></a>
 ## 🗑️ حذف کامل
 
-روی فایل **`uninstall.cmd`** (داخل پوشه استخراج‌شده یا `%LOCALAPPDATA%\QuietPatch`) دابل‌کلیک کنید تا تسک زمان‌بندی‌شده `QuietPatch`، مسیر `PATH` کاربر و پوشه `%LOCALAPPDATA%\QuietPatch` به‌طور کامل پاک شوند.
+روی فایل **`uninstall.cmd`** (داخل پوشه استخراج‌شده یا `C:\Program Files\QuietPatch`) دابل‌کلیک کنید. با یک بار تایید Administrator، تسک زمان‌بندی‌شده `QuietPatch`، مسیر Machine `PATH` (و مسیر قدیمی User `PATH`) و پوشه‌های `C:\Program Files\QuietPatch` و `%LOCALAPPDATA%\QuietPatch` به‌طور کامل پاک می‌شوند.
 
 ---
 
