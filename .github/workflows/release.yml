@@ -67,11 +67,11 @@ jobs:
 
           # 4. Version tag consistency
           $versionFile = (Get-Content -LiteralPath '.\VERSION' -Raw).Trim()
-          $patchText = Get-Content -LiteralPath '.\patch-all.ps1' -Raw
+          $patchText = Get-Content -LiteralPath '.\qpatch.ps1' -Raw
           $installText = Get-Content -LiteralPath '.\install.ps1' -Raw
 
           if ($patchText -notmatch "\`$script:QuietPatchVersion\s*=\s*'([^']+)'") {
-            throw 'Could not extract QuietPatchVersion from patch-all.ps1.'
+            throw 'Could not extract QuietPatchVersion from qpatch.ps1.'
           }
           $patchVer = $Matches[1]
 
@@ -81,7 +81,7 @@ jobs:
           $installVer = $Matches[1]
 
           if ($patchVer -ne $versionFile -or $installVer -ne $versionFile) {
-            throw "Version mismatch: VERSION='$versionFile', patch-all.ps1='$patchVer', install.ps1='$installVer'."
+            throw "Version mismatch: VERSION='$versionFile', qpatch.ps1='$patchVer', install.ps1='$installVer'."
           }
 
           if ($env:EVENT_NAME -eq 'push' -and $env:REF_NAME -ne "v$versionFile") {
@@ -109,8 +109,8 @@ jobs:
           $releaseFiles = @(
             'install.cmd',
             'install.ps1',
-            'patch-all.cmd',
-            'patch-all.ps1',
+            'qpatch.cmd',
+            'qpatch.ps1',
             'uninstall.cmd',
             'uninstall.ps1',
             'exclusions.txt',

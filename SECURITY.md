@@ -14,19 +14,19 @@ QuietPatch runs Windows maintenance and software updates with Administrator priv
 QuietPatch is designed so that non-admin programs cannot tamper with elevated execution:
 
 1. **Admin-Protected Install Directory (`C:\Program Files\QuietPatch`):**
-   - `install.ps1` requests Administrator privileges once and installs executable scripts (`patch-all.ps1`, `patch-all.cmd`, `uninstall.ps1`, `uninstall.cmd`, `VERSION`) into `C:\Program Files\QuietPatch`, which is writable only by Administrators.
+   - `install.ps1` requests Administrator privileges once and installs executable scripts (`qpatch.ps1`, `qpatch.cmd`, `uninstall.ps1`, `uninstall.cmd`, `VERSION`) into `C:\Program Files\QuietPatch`, which is writable only by Administrators.
    - User-editable configuration (`exclusions.txt`) and logs (`logs\`) live separately under `%LOCALAPPDATA%\QuietPatch`.
    - When upgrading from `v1.0.0`, `install.ps1` automatically removes legacy executable scripts from `%LOCALAPPDATA%\QuietPatch` and removes the legacy User `PATH` entry while preserving your `exclusions.txt` and logs.
 2. **Machine `PATH` & Explicit System Binaries:**
    - `C:\Program Files\QuietPatch` is registered in the **Machine `PATH`** (taking precedence over User `PATH`).
    - All `.cmd` wrappers invoke `"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"` explicitly to prevent current-directory or `PATH` hijacking.
-   - `install.ps1`, `uninstall.ps1`, and `patch-all.ps1` invoke `powershell.exe`, `explorer.exe`, and `wsl.exe` from explicit Windows system paths (`%SystemRoot%\System32` / `%SystemRoot%`, or `%ProgramFiles%\WSL\wsl.exe`).
+   - `install.ps1`, `uninstall.ps1`, and `qpatch.ps1` invoke `powershell.exe`, `explorer.exe`, and `wsl.exe` from explicit Windows system paths (`%SystemRoot%\System32` / `%SystemRoot%`, or `%ProgramFiles%\WSL\wsl.exe`).
 3. **WinGet App Execution Alias Validation:**
-   - `patch-all.ps1` verifies that `%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe` is a genuine 0-byte Windows MSIX App Execution Alias (`ReparsePoint` attribute with empty `LinkType`), or falls back to `%ProgramFiles%\WindowsApps\Microsoft.DesktopAppInstaller_*\winget.exe`.
+   - `qpatch.ps1` verifies that `%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe` is a genuine 0-byte Windows MSIX App Execution Alias (`ReparsePoint` attribute with empty `LinkType`), or falls back to `%ProgramFiles%\WindowsApps\Microsoft.DesktopAppInstaller_*\winget.exe`.
 4. **Privilege Separation & Admin-Only Path Enforcement:**
    - User-space tools (`Scoop`, `VS Code` extensions, and user-writable `python` / `npm`) run **before** UAC elevation under your standard user account.
-   - While elevated to Administrator, `patch-all.ps1` refuses to execute `choco.exe`, `python.exe`, `npm`, `dotnet.exe`, or `code` from user-writable directories.
-   - For `C:\ProgramData\chocolatey`, `patch-all.ps1` inspects the directory ACL using a locale-independent allowlist of trusted admin/system SIDs (`SYSTEM`, `BUILTIN\Administrators`, `NT SERVICE\TrustedInstaller`) and exact write/delete/ACL-change bitmasks, refusing to run `choco.exe` as Admin if any other identity holds write access.
+   - While elevated to Administrator, `qpatch.ps1` refuses to execute `choco.exe`, `python.exe`, `npm`, `dotnet.exe`, or `code` from user-writable directories.
+   - For `C:\ProgramData\chocolatey`, `qpatch.ps1` inspects the directory ACL using a locale-independent allowlist of trusted admin/system SIDs (`SYSTEM`, `BUILTIN\Administrators`, `NT SERVICE\TrustedInstaller`) and exact write/delete/ACL-change bitmasks, refusing to run `choco.exe` as Admin if any other identity holds write access.
    - Closed GUI apps are reopened via `%SystemRoot%\explorer.exe` so they resume in standard (non-elevated) user context.
 5. **Plain-Text, Zero-Binary, Zero-URL Source:**
    - QuietPatch ships **no** compiled binaries (`.exe`, `.dll`, `.msi`, etc.).
@@ -41,7 +41,7 @@ Every push and pull request to `main` is verified by GitHub Actions using SHA-pi
   - Runs Microsoft **PSScriptAnalyzer** using [PSScriptAnalyzerSettings.psd1](PSScriptAnalyzerSettings.psd1) (zero errors/warnings allowed; `PSAvoidUsingWriteHost` excluded because QuietPatch is an interactive CLI).
   - Enforces zero binary files (`.exe`, `.dll`, `.msi`, `.cab`, `.scr`, `.vbs`, `.com`, `.pif`).
   - Scans all `.ps1` and `.cmd` files for forbidden network, download, or obfuscation patterns.
-  - Parses all `.ps1` files via the PowerShell AST parser and verifies version consistency across `VERSION`, `patch-all.ps1`, `install.ps1`, and `patch-all.ps1 -Version`.
+  - Parses all `.ps1` files via the PowerShell AST parser and verifies version consistency across `VERSION`, `qpatch.ps1`, `install.ps1`, and `qpatch.ps1 -Version`.
 - **OpenSSF Scorecard (`.github/workflows/scorecard.yml`):**
   - Runs weekly and on every push to `main`, publishing results to GitHub Code Scanning and the OpenSSF Scorecard badge.
 - **Verified Releases (`.github/workflows/release.yml`):**

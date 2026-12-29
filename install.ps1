@@ -43,7 +43,7 @@ function Register-QuietPatchTask {
         [string]$TaskUser
     )
 
-    $targetScript = Join-Path -Path $InstallPath -ChildPath 'patch-all.ps1'
+    $targetScript = Join-Path -Path $InstallPath -ChildPath 'qpatch.ps1'
     if (-not (Test-Path -LiteralPath $targetScript -PathType Leaf)) {
         throw "QuietPatch script not found at: $targetScript"
     }
@@ -93,13 +93,22 @@ if (-not (Test-Path -LiteralPath $installDir)) {
 }
 
 # 2. Copy executable scripts & VERSION into Program Files and unblock only those files
-$filesToCopy = @('patch-all.ps1', 'patch-all.cmd', 'uninstall.ps1', 'uninstall.cmd', 'VERSION')
+$filesToCopy = @('qpatch.ps1', 'qpatch.cmd', 'uninstall.ps1', 'uninstall.cmd', 'VERSION')
 foreach ($file in $filesToCopy) {
     $src = Join-Path -Path $PSScriptRoot -ChildPath $file
     $dst = Join-Path -Path $installDir -ChildPath $file
     if (Test-Path -LiteralPath $src -PathType Leaf) {
         Copy-Item -LiteralPath $src -Destination $dst -Force
         Unblock-File -LiteralPath $dst -ErrorAction SilentlyContinue
+    }
+}
+
+# Remove superseded patch-all scripts from Program Files when upgrading
+$oldInstalledScripts = @('patch-all.ps1', 'patch-all.cmd')
+foreach ($oldFile in $oldInstalledScripts) {
+    $oldPath = Join-Path -Path $installDir -ChildPath $oldFile
+    if (Test-Path -LiteralPath $oldPath -PathType Leaf) {
+        Remove-Item -LiteralPath $oldPath -Force -ErrorAction SilentlyContinue
     }
 }
 Write-Host "[OK] Installed protected scripts to: $installDir" -ForegroundColor Green
@@ -120,7 +129,7 @@ if ((Test-Path -LiteralPath $exclSrc -PathType Leaf) -and -not (Test-Path -Liter
 }
 
 # 4. Legacy v1.0.0 cleanup (remove writable scripts from %LOCALAPPDATA%\QuietPatch)
-$legacyScripts = @('patch-all.ps1', 'patch-all.cmd', 'uninstall.ps1', 'uninstall.cmd')
+$legacyScripts = @('patch-all.ps1', 'patch-all.cmd', 'qpatch.ps1', 'qpatch.cmd', 'uninstall.ps1', 'uninstall.cmd')
 $removedLegacyCount = 0
 foreach ($file in $legacyScripts) {
     $legacyPath = Join-Path -Path $UserDataDir -ChildPath $file
@@ -181,7 +190,7 @@ Write-Host "Protected install folder : $installDir" -ForegroundColor White
 Write-Host "User config & logs folder: $UserDataDir" -ForegroundColor White
 Write-Host ''
 Write-Host 'Open a NEW PowerShell / CMD / Run (Win+R) window and run:' -ForegroundColor White
-Write-Host '  patch-all' -ForegroundColor Cyan
+Write-Host '  qpatch' -ForegroundColor Cyan
 Write-Host 'Or for Zero-UAC execution (if Scheduled Task was created):' -ForegroundColor White
 Write-Host '  schtasks /run /tn "QuietPatch"' -ForegroundColor Cyan
 Write-Host ''

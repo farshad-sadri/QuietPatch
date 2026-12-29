@@ -103,11 +103,11 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $versionFile = (Get-Content -LiteralPath '.\VERSION' -Raw).Trim()
-          $patchText = Get-Content -LiteralPath '.\patch-all.ps1' -Raw
+          $patchText = Get-Content -LiteralPath '.\qpatch.ps1' -Raw
           $installText = Get-Content -LiteralPath '.\install.ps1' -Raw
 
           if ($patchText -notmatch "\`$script:QuietPatchVersion\s*=\s*'([^']+)'") {
-            throw 'Could not extract QuietPatchVersion from patch-all.ps1.'
+            throw 'Could not extract QuietPatchVersion from qpatch.ps1.'
           }
           $patchVer = $Matches[1]
 
@@ -116,10 +116,10 @@ jobs:
           }
           $installVer = $Matches[1]
 
-          $cliOutput = (& .\patch-all.ps1 -Version).Trim()
+          $cliOutput = (& .\qpatch.ps1 -Version).Trim()
           $expectedCli = "QuietPatch v$versionFile"
 
           if ($patchVer -ne $versionFile -or $installVer -ne $versionFile -or $cliOutput -ne $expectedCli) {
-            throw "Version mismatch: VERSION='$versionFile', patch-all.ps1='$patchVer', install.ps1='$installVer', CLI='$cliOutput'."
+            throw "Version mismatch: VERSION='$versionFile', qpatch.ps1='$patchVer', install.ps1='$installVer', CLI='$cliOutput'."
           }
           Write-Host "Version consistency check passed: $cliOutput" -ForegroundColor Green

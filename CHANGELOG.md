@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Renamed the CLI command and main scripts from `patch-all` (`patch-all.cmd` / `patch-all.ps1`) to `qpatch` (`qpatch.cmd` / `qpatch.ps1`) across scripts, workflows, SVGs, and documentation; `install.ps1` now removes superseded `patch-all` files from `C:\Program Files\QuietPatch` on upgrade.
+- Added light and dark GitHub cover banners (`assets/cover-light.svg`, `assets/cover-dark.svg`) and embedded `assets/cover-light.svg` in `README.md` and `README.fa.md`.
+
 ## [1.1.0] - 2026-12-29
 
 ### Security

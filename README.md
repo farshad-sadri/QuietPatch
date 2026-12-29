@@ -1,15 +1,16 @@
-# QuietPatch
+<div align="center">
+  <img src="assets/cover-light.svg" alt="QuietPatch — One command. Official sources. Quietly patched." width="100%">
+  <p><strong>English</strong> | <a href="README.fa.md">فارسی (Persian)</a></p>
+</div>
 
-**English** | [فارسی (Persian)](README.fa.md)
-
-![Version](https://img.shields.io/badge/version-1.1.0-blue)
+![Version](https://img.shields.io/badge/version-1.1.0-131e29)
 [![Security CI](https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml/badge.svg)](https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/farshad-sadri/QuietPatch/badge)](https://scorecard.dev/viewer/?uri=github.com/farshad-sadri/QuietPatch)
-![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%26%20Linux%20(Soon)-0078D6?logo=windows&logoColor=white)
-![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?logo=powershell&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
-![Audit](https://img.shields.io/badge/source-100%25%20Plain--Text%20Scripts-10B981)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%26%20Linux%20(Soon)-131e29?logo=windows&logoColor=8ce831)
+![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-1d9e49?logo=powershell&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-22c55e)
+![Dependencies](https://img.shields.io/badge/dependencies-none-22c55e)
+![Audit](https://img.shields.io/badge/source-100%25%20Plain--Text%20Scripts-1d9e49)
 
 > **QuietPatch** is an open-source, single-command updater that keeps your operating system, antivirus, and installed apps patched from **official, standard sources** — quietly, safely, tamper-resistantly, and with zero extra software to install.
 
@@ -98,7 +99,7 @@ QuietPatch is designed to grow into a multi-platform updater — Windows is read
 3. **Run updates** from PowerShell, Command Prompt, or **`Win + R`**:
 
 ```powershell
-patch-all
+qpatch
 ```
 
 If you chose **`Y`** for the Zero-UAC Scheduled Task during setup, run this instead to skip even the initial prompt:
@@ -144,18 +145,18 @@ Adobe
 
 | Script / Command | Flag | Description |
 | :--- | :--- | :--- |
-| `patch-all` | `-SkipWindowsUpdate` | Skips Step 7 (Windows OS update scan/install) for faster app-only sweeps |
-| `patch-all` | `-IncludeUnknown` | Passes `--include-unknown` to `winget upgrade` (exclusions still enforced) |
-| `patch-all` | `-NoPause` *(alias: `-AutoClose`)* | Exits immediately when finished without waiting for Enter |
-| `patch-all` | `-NoElevate` | Runs without requesting Administrator privileges (skips Windows Update) |
-| `patch-all` | `-Version` | Prints the installed QuietPatch version (`QuietPatch v1.1.0`) and exits |
+| `qpatch` | `-SkipWindowsUpdate` | Skips Step 7 (Windows OS update scan/install) for faster app-only sweeps |
+| `qpatch` | `-IncludeUnknown` | Passes `--include-unknown` to `winget upgrade` (exclusions still enforced) |
+| `qpatch` | `-NoPause` *(alias: `-AutoClose`)* | Exits immediately when finished without waiting for Enter |
+| `qpatch` | `-NoElevate` | Runs without requesting Administrator privileges (skips Windows Update) |
+| `qpatch` | `-Version` | Prints the installed QuietPatch version (`QuietPatch v1.1.0`) and exits |
 | `install.ps1` | `-SkipTask` | Installs files and updates `PATH` without prompting for the Scheduled Task |
 | `install.ps1` | `-NoPause` | Closes automatically after installation finishes |
 | `uninstall.ps1` | `-NoPause` | Closes automatically after uninstallation finishes |
 
 ### Exclusions Engine (`exclusions.txt`)
 
-- Checks `%LOCALAPPDATA%\QuietPatch\exclusions.txt` first, falling back to `exclusions.txt` next to `patch-all.ps1` for portable runs.
+- Checks `%LOCALAPPDATA%\QuietPatch\exclusions.txt` first, falling back to `exclusions.txt` next to `qpatch.ps1` for portable runs.
 - Reads non-empty, non-comment (`#`) lines and escapes them into a case-insensitive regex matched against both package **Name** and **ID**.
 - Applies blocking pins in WinGet (`winget pin add --id <id> --blocking`) and Chocolatey (`choco pin add -n="<id>"` plus `--except=...`) after validating package IDs.
 - If a WinGet pin fails, QuietPatch switches automatically to upgrading only non-excluded packages one by one so excluded apps are never touched.
@@ -173,7 +174,7 @@ Adobe
 | File / Path | Purpose |
 | :--- | :--- |
 | `install.cmd` / `install.ps1` | Admin-protected installer (`C:\Program Files\QuietPatch`), Machine `PATH`, legacy `v1.0.0` cleanup, optional `QuietPatch` Scheduled Task |
-| `patch-all.cmd` / `patch-all.ps1` | Main 8-step updater engine with privilege separation, tool-path validation, exclusions, diff logger, and app restorer |
+| `qpatch.cmd` / `qpatch.ps1` | Main 8-step updater engine with privilege separation, tool-path validation, exclusions, diff logger, and app restorer |
 | `uninstall.cmd` / `uninstall.ps1` | Removes Scheduled Task, Machine/User `PATH` entries, `C:\Program Files\QuietPatch`, and `%LOCALAPPDATA%\QuietPatch` |
 | `exclusions.txt` | User-editable package exclusion list stored at `%LOCALAPPDATA%\QuietPatch\exclusions.txt` |
 | `SECURITY.md` | Security policy, threat model, release verification guide, and private vulnerability reporting |
@@ -231,7 +232,7 @@ Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Inv
 4. **Start conservatively:** Answer **`N`** when `install.cmd` offers to create the Scheduled Task, or test non-elevated app checks first without installing OS updates:
 
 ```powershell
-.\patch-all.ps1 -NoElevate -SkipWindowsUpdate
+.\qpatch.ps1 -NoElevate -SkipWindowsUpdate
 ```
 
 > **Note on Windows Authenticode code signing:** Because QuietPatch is a free open-source script without a paid commercial EV certificate, its `.ps1` files are not currently signed with a commercial Authenticode certificate (free open-source signing via **SignPath.io** is on our roadmap — see [SECURITY.md](SECURITY.md)). Plain-text source inspection, PSScriptAnalyzer CI, OpenSSF Scorecard, `SHA256SUMS.txt`, and GitHub SLSA Attestations provide transparent end-to-end verification in the meantime.

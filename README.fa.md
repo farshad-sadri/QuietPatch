@@ -1,7 +1,7 @@
 <div style="direction:rtl;">
 
 <div align="center">
-  <img src="assets/logo.svg" alt="QuietPatch Logo" width="128">
+  <img src="assets/cover-light.svg" alt="QuietPatch — آپدیت‌کننده بی‌صدا و خودکار سیستم" width="100%">
   <h1>QuietPatch (آپدیت‌کننده بی‌صدا و خودکار سیستم)</h1>
   <p><a href="README.md">English</a> | <strong>فارسی</strong></p>
 </div>
@@ -102,7 +102,7 @@
 ۳. از داخل PowerShell، Command Prompt یا **`Win + R`** این دستور را بزنید:
 
 ```powershell
-patch-all
+qpatch
 ```
 
 اگر در مرحله نصب برای تسک Zero-UAC گزینه **`Y`** را زده‌اید، برای اینکه حتی همان تایید اول را هم نبینید این دستور را اجرا کنید:
@@ -148,18 +148,18 @@ Adobe
 
 | اسکریپت / دستور | سوئیچ | توضیح |
 | :--- | :--- | :--- |
-| `patch-all` | `-SkipWindowsUpdate` | رد کردن مرحله ۷ (اسکن و نصب Windows Update) برای آپدیت سریع برنامه‌ها |
-| `patch-all` | `-IncludeUnknown` | ارسال `--include-unknown` به `winget upgrade` (با حفظ کامل `exclusions.txt`) |
-| `patch-all` | `-NoPause` *(نام مستعار: `-AutoClose`)* | خروج فوری در پایان بدون منتظر ماندن برای Enter |
-| `patch-all` | `-NoElevate` | اجرا بدون درخواست دسترسی Administrator (مرحله Windows Update رد می‌شود) |
-| `patch-all` | `-Version` | نمایش نسخه نصب‌شده (`QuietPatch v1.1.0`) و خروج |
+| `qpatch` | `-SkipWindowsUpdate` | رد کردن مرحله ۷ (اسکن و نصب Windows Update) برای آپدیت سریع برنامه‌ها |
+| `qpatch` | `-IncludeUnknown` | ارسال `--include-unknown` به `winget upgrade` (با حفظ کامل `exclusions.txt`) |
+| `qpatch` | `-NoPause` *(نام مستعار: `-AutoClose`)* | خروج فوری در پایان بدون منتظر ماندن برای Enter |
+| `qpatch` | `-NoElevate` | اجرا بدون درخواست دسترسی Administrator (مرحله Windows Update رد می‌شود) |
+| `qpatch` | `-Version` | نمایش نسخه نصب‌شده (`QuietPatch v1.1.0`) و خروج |
 | `install.ps1` | `-SkipTask` | نصب فایل‌ها و تنظیم `PATH` بدون پرسیدن درباره ساخت تسک زمان‌بندی‌شده |
 | `install.ps1` | `-NoPause` | بسته‌شدن خودکار پنجره بعد از اتمام نصب |
 | `uninstall.ps1` | `-NoPause` | بسته‌شدن خودکار پنجره بعد از اتمام حذف |
 
 ### موتور استثناها (`exclusions.txt`)
 
-- ابتدا `%LOCALAPPDATA%\QuietPatch\exclusions.txt` و در صورت نبودن، فایل `exclusions.txt` کنار `patch-all.ps1` بررسی می‌شود.
+- ابتدا `%LOCALAPPDATA%\QuietPatch\exclusions.txt` و در صورت نبودن، فایل `exclusions.txt` کنار `qpatch.ps1` بررسی می‌شود.
 - خطوط غیرخالی و غیرتوضیح (`#`) به‌صورت regex بدون حساسیت به حروف بزرگ/کوچک روی **نام (`Name`)** و **شناسه (`Id`)** پکیج‌ها بررسی می‌شوند.
 - موارد منطبق به‌صورت خودکار در WinGet (`winget pin add --id <id> --blocking`) و Chocolatey (`choco pin add -n="<id>"` به‌همراه `--except=...`) پین می‌شوند.
 - `install.ps1` هنگام نصب مجدد یا ارتقا از نسخه قبلی، فایل `%LOCALAPPDATA%\QuietPatch\exclusions.txt` موجود را حفظ می‌کند.
@@ -175,7 +175,7 @@ Adobe
 | فایل / مسیر | کاربرد |
 | :--- | :--- |
 | `install.cmd` / `install.ps1` | نصب‌کننده محافظت‌شده در `C:\Program Files\QuietPatch`، ثبت Machine `PATH`، مهاجرت از `v1.0.0` و ساخت اختیاری تسک `QuietPatch` |
-| `patch-all.cmd` / `patch-all.ps1` | موتور اصلی ۸ مرحله‌ای با تفکیک دسترسی، اعتبارسنجی مسیر ابزارها، استثناها و لاگ تفاضلی |
+| `qpatch.cmd` / `qpatch.ps1` | موتور اصلی ۸ مرحله‌ای با تفکیک دسترسی، اعتبارسنجی مسیر ابزارها، استثناها و لاگ تفاضلی |
 | `uninstall.cmd` / `uninstall.ps1` | حذف تسک زمان‌بندی‌شده، پاک‌سازی Machine/User `PATH` و حذف پوشه‌های نصب و داده کاربر |
 | `exclusions.txt` | لیست استثناهای قابل‌ویرایش در `%LOCALAPPDATA%\QuietPatch\exclusions.txt` |
 | `SECURITY.md` | سند کامل سیاست امنیتی، مدل تهدید، نحوه راستی‌آزمایی و گزارش آسیب‌پذیری |
@@ -233,7 +233,7 @@ Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Inv
 ۴. **شروع محتاطانه:** هنگام نصب می‌توانید برای تسک زمان‌بندی‌شده گزینه **`N`** را بزنید، یا ابتدا بدون دسترسی Administrator و بدون آپدیت ویندوز تست کنید:
 
 ```powershell
-.\patch-all.ps1 -NoElevate -SkipWindowsUpdate
+.\qpatch.ps1 -NoElevate -SkipWindowsUpdate
 ```
 
 > **توضیح درباره گواهی امضای دیجیتال (Authenticode):** چون QuietPatch یک ابزار متن‌باز رایگان است و فعلاً گواهی تجاری EV ندارد، فایل‌های `.ps1` دارای امضای تجاری نیستند (دریافت امضای رایگان متن‌باز از طریق **SignPath.io** در نقشه راه قرار دارد). تا آن زمان، ترکیب سورس کاملاً خوانا، CI خودکار، OpenSSF Scorecard، فایل `SHA256SUMS.txt` و `SLSA Attestation` شفاف‌ترین روش راستی‌آزمایی است.
