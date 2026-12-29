@@ -507,7 +507,7 @@
             </span>
             <div>
               <h3 data-i18n="mini_4_title">Free Forever</h3>
-              <p data-i18n="mini_4_desc">MITNC-1.1 source-available — no ads, no accounts, no telemetry</p>
+              <p data-i18n="mini_4_desc">MIT open-source — no ads, no accounts, no telemetry</p>
             </div>
           </div>
         </div>
@@ -559,7 +559,7 @@
             <div class="download-meta">
               <span data-i18n="dl_meta_size">Tiny plain-text scripts</span>
               <span aria-hidden="true">·</span>
-              <span data-i18n="dl_meta_license">MITNC-1.1 License</span>
+              <span data-i18n="dl_meta_license">MIT License</span>
               <span aria-hidden="true">·</span>
               <span data-i18n="dl_meta_deps">Zero dependencies</span>
             </div>
@@ -848,7 +848,7 @@ Get-Content .\SHA256SUMS.txt</code>
           <div>
             <strong data-i18n="honest_title">An honest note about Windows code signing</strong>
             <p data-i18n="honest_desc">
-              Because QuietPatch is a free open-source project without a paid commercial EV certificate, its scripts aren’t Authenticode-signed yet. Free open-source signing via SignPath.io is on our roadmap — meanwhile, plain-text source, CI checks, OpenSSF Scorecard, SHA-256 checksums, and SLSA attestations let you verify every byte
+              QuietPatch’s SignPath.io Code Signing Policy and GitHub Actions signing pipeline are ready, with free open-source SignPath Foundation onboarding in progress — meanwhile, plain-text source, CI checks, OpenSSF Scorecard, SHA-256 checksums, and SLSA attestations let you verify every byte
             </p>
           </div>
         </div>
@@ -856,6 +856,7 @@ Get-Content .\SHA256SUMS.txt</code>
         <!-- Human-friendly non-technical links -->
         <div class="security-links blur-fade">
           <a href="https://github.com/farshad-sadri/QuietPatch/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" data-i18n="sec_link_policy">Read our Security Guide</a>
+          <a href="https://github.com/farshad-sadri/QuietPatch/blob/main/CODE_SIGNING_POLICY.md" target="_blank" rel="noopener noreferrer" data-i18n="sec_link_signing">Read Code Signing Policy</a>
           <a href="https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml" target="_blank" rel="noopener noreferrer" data-i18n="sec_link_ci">See Automated Security Checks</a>
           <a href="https://scorecard.dev/viewer/?uri=github.com/farshad-sadri/QuietPatch" target="_blank" rel="noopener noreferrer" data-i18n="sec_link_scorecard">View Independent Safety Score</a>
         </div>
@@ -1072,11 +1073,11 @@ Get-Content .\SHA256SUMS.txt</code>
                 </div>
                 <div class="req-item">
                   <span data-i18n="req_lic_label">License</span>
-                  <strong data-i18n="req_lic_val">MITNC-1.1 (Source-Available)</strong>
+                  <strong data-i18n="req_lic_val">MIT (OSI Open Source)</strong>
                 </div>
               </div>
               <p data-i18n="acc_req_note">
-                Core files: install.cmd / install.ps1 (hardened installer), qpatch.cmd / qpatch.ps1 (8-step updater), uninstall.cmd / uninstall.ps1 (complete cleanup), exclusions.txt, SECURITY.md, CHANGELOG.md, and SHA-pinned .github/workflows/
+                Core files: install.cmd / install.ps1 (hardened installer), qpatch.cmd / qpatch.ps1 (8-step updater), uninstall.cmd / uninstall.ps1 (complete cleanup), exclusions.txt, SECURITY.md, CODE_SIGNING_POLICY.md, CHANGELOG.md, and SHA-pinned .github/workflows/
               </p>
             </article>
           </div>
@@ -1276,7 +1277,7 @@ Get-Content .\SHA256SUMS.txt</code>
             </div>
             <div>
               <h3 data-i18n="road_3_title">Official Site, Verified Installers &amp; Lean Releases</h3>
-              <p data-i18n="road_3_desc">Launched the bilingual landing page on GitHub Pages, added SHA-256 verified one-line PowerShell and CMD installers, trimmed release archives to runtime files only (QuietPatch-Windows-Universal), and adopted MITNC-1.1</p>
+              <p data-i18n="road_3_desc">Launched the bilingual landing page on GitHub Pages, added SHA-256 verified one-line PowerShell and CMD installers, and trimmed release archives to runtime files only (QuietPatch-Windows-Universal)</p>
             </div>
           </li>
 
@@ -1361,7 +1362,7 @@ Get-Content .\SHA256SUMS.txt</code>
 
       <div class="footer__bottom">
         <span>
-          <span data-i18n="footer_copy_prefix">QuietPatch · </span><a class="footer__license-link" href="https://github.com/farshad-sadri/QuietPatch/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer_copy_license_link">Source-available under MITNC-1.1</a><span data-i18n="footer_copy_suffix"> · Built cleanly with zero bloat</span>
+          <span data-i18n="footer_copy_prefix">QuietPatch · </span><a class="footer__license-link" href="https://github.com/farshad-sadri/QuietPatch/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer_copy_license_link">Open-source under MIT License</a><span data-i18n="footer_copy_suffix"> · Built cleanly with zero bloat</span>
         </span>
         <span data-i18n="footer_note">Hosted on GitHub · No cookies, no trackers</span>
       </div>

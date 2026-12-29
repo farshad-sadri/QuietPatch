@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **SignPath.io open-source code signing readiness**: Added [`CODE_SIGNING_POLICY.md`](CODE_SIGNING_POLICY.md) (meeting SignPath Foundation attribution, role, scope, privacy, and verification requirements) and [`.github/signpath/artifact-configuration.xml`](.github/signpath/artifact-configuration.xml) targeting `install.ps1`, `qpatch.ps1`, and `uninstall.ps1`.
+
+### Changed
+- **Switched license to OSI-approved MIT License**: Updated `LICENSE`, badges, documentation, and landing page copy from `MITNC-1.1` to the standard **MIT License** to qualify for free open-source Authenticode signing via **SignPath Foundation**.
+- **Integrated SignPath.io signing into `.github/workflows/release.yml`**: Added `actions: read` permission, SHA-pinned `actions/upload-artifact@v4.6.2` and `signpath/github-action-submit-signing-request@v3.3`, automatic `Get-AuthenticodeSignature` verification, and conditional release-note attribution. Signing activates automatically once `SIGNPATH_API_TOKEN` and `SIGNPATH_ORGANIZATION_ID` are configured in GitHub repository settings.
+
 ### Fixed
 - **WOW64 native `Program Files` resolution**: `install.ps1`, `uninstall.ps1`, and `qpatch.ps1` now resolve `$env:ProgramW6432` (falling back to `$env:ProgramFiles`) so launching from a 32-bit process on 64-bit Windows never redirects installs, `Resolve-SafeWinget`, `Test-IsProtectedPath`, `Restore-ClosedApp`, or `WSL2` checks to `Program Files (x86)`. `uninstall.ps1` also cleans up any accidental `Program Files (x86)\QuietPatch` folder and matching Machine `PATH` entry.
 - **Hardened VirusTotal release upload (`.github/workflows/release.yml`)**: Added `--fail`, explicit `;filename=$zipName` on the multipart upload, and JSON `.data.id` validation so API errors are caught and VirusTotal records the release archive filename properly.

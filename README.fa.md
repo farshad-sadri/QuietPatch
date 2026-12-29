@@ -12,11 +12,11 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/farshad-sadri/QuietPatch/badge)](https://scorecard.dev/viewer/?uri=github.com/farshad-sadri/QuietPatch)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%26%20Linux%20(Soon)-131e29?logo=windows&logoColor=8ce831)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-1d9e49?logo=powershell&logoColor=white)
-![License](https://img.shields.io/badge/license-MITNC--1.1-green)
+![License](https://img.shields.io/badge/license-MIT-green)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-22c55e)
 ![Audit](https://img.shields.io/badge/source-100%25%20Plain--Text%20Scripts-1d9e49)
 
-> **QuietPatch** یک ابزار تک‌دستوری و در دسترس با سورس کامل است که سیستم‌عامل، آنتی‌ویروس و تمام برنامه‌های نصب‌شده را **فقط از منابع رسمی و استاندارد** به‌روز نگه می‌دارد — بی‌صدا، ایمن، مقاوم در برابر دستکاری و بدون نیاز به نصب هیچ برنامه اضافه‌ای. صفحه رسمی پروژه: **[farshad-sadri.github.io/QuietPatch](https://farshad-sadri.github.io/QuietPatch/)**.
+> **QuietPatch** یک ابزار تک‌دستوری، رایگان و متن‌باز است که سیستم‌عامل، آنتی‌ویروس و تمام برنامه‌های نصب‌شده را **فقط از منابع رسمی و استاندارد** به‌روز نگه می‌دارد — بی‌صدا، ایمن، مقاوم در برابر دستکاری و بدون نیاز به نصب هیچ برنامه اضافه‌ای. صفحه رسمی پروژه: **[farshad-sadri.github.io/QuietPatch](https://farshad-sadri.github.io/QuietPatch/)**.
 
 ---
 
@@ -198,6 +198,7 @@ Adobe
 | `uninstall.cmd` / `uninstall.ps1` | حذف تسک زمان‌بندی‌شده، پاک‌سازی Machine/User `PATH` و حذف پوشه‌های نصب و داده کاربر |
 | `exclusions.txt` | لیست استثناهای قابل‌ویرایش در `%LOCALAPPDATA%\QuietPatch\exclusions.txt` |
 | `SECURITY.md` | سند کامل سیاست امنیتی، مدل تهدید، نحوه راستی‌آزمایی و گزارش آسیب‌پذیری |
+| `CODE_SIGNING_POLICY.md` | سیاست امضای دیجیتال رایگان SignPath.io / SignPath Foundation، نقش‌های تیم و نحوه بررسی امضا |
 | `PSScriptAnalyzerSettings.psd1` | تنظیمات تحلیل ایستای خودکار مایکروسافت (PSScriptAnalyzer) |
 | `.github/workflows/` | پایپ‌لاین‌های `security-ci.yml`، `scorecard.yml` و `release.yml` (با پین کردن commit SHA) |
 | `VERSION` / `CHANGELOG.md` | شماره نسخه فعلی (`1.2.0`) و تاریخچه تغییرات |
@@ -255,7 +256,7 @@ Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Inv
 .\qpatch.ps1 -NoElevate -SkipWindowsUpdate
 ```
 
-> **توضیح درباره گواهی امضای دیجیتال (Authenticode):** چون QuietPatch یک ابزار متن‌باز رایگان است و فعلاً گواهی تجاری EV ندارد، فایل‌های `.ps1` دارای امضای تجاری نیستند (دریافت امضای رایگان متن‌باز از طریق **SignPath.io** در نقشه راه قرار دارد). تا آن زمان، ترکیب سورس کاملاً خوانا، CI خودکار، OpenSSF Scorecard، فایل `SHA256SUMS.txt` و `SLSA Attestation` شفاف‌ترین روش راستی‌آزمایی است.
+> **توضیح درباره گواهی امضای دیجیتال (Authenticode):** پروژه QuietPatch تحت مجوز تأییدشده OSI یعنی **MIT** منتشر می‌شود و [سیاست امضای دیجیتال](CODE_SIGNING_POLICY.md) و پایپ‌لاین امضای خودکار GitHub Actions آن برای **SignPath.io / SignPath Foundation** آماده شده و منتظر فعال‌سازی نهایی است. تا فعال‌سازی امضای دیجیتال، ترکیب سورس کاملاً خوانا، CI خودکار، OpenSSF Scorecard، فایل `SHA256SUMS.txt` و `SLSA Attestation` شفاف‌ترین روش راستی‌آزمایی است.
 
 ---
 
@@ -274,5 +275,5 @@ Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Inv
 
 ## 📄 مجوز (License)
 
-منتشرشده تحت مجوز **[MIT + No Capture License (MITNC-1.1)](LICENSE)** (`LicenseRef-MITNC-1.1`، [the-shop/mitnc](https://github.com/the-shop/mitnc)) — مجوز source-available با امکان استفاده، ویرایش، انتشار و استفاده تجاری رایگان برای همه به‌جز طرف‌های مستثنی‌شده (Excluded Parties).
+منتشرشده تحت مجوز **[MIT](LICENSE)** — آزاد و رایگان برای استفاده، ویرایش و انتشار.
 </div>

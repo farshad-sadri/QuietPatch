@@ -14,6 +14,7 @@ jobs:
     name: Verify, Package, Attest & Publish
     runs-on: windows-latest
     permissions:
+      actions: read
       contents: write
       id-token: write
       attestations: write
@@ -92,19 +93,19 @@ jobs:
           "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Write-Host "Release checks passed for $tag" -ForegroundColor Green
 
-      - name: Build release package and SHA256SUMS.txt
+      - name: Stage release files
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $tag = $env:RELEASE_TAG
           $stageDir = Join-Path -Path 'dist' -ChildPath "QuietPatch-Windows-Universal-$tag"
-          $zipPath = Join-Path -Path 'dist' -ChildPath "QuietPatch-Windows-Universal-$tag.zip"
-          $sumsPath = Join-Path -Path 'dist' -ChildPath 'SHA256SUMS.txt'
+          $unsignedDir = Join-Path -Path 'dist' -ChildPath 'unsigned-scripts'
 
           if (Test-Path -LiteralPath 'dist') {
             Remove-Item -LiteralPath 'dist' -Recurse -Force
           }
           New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+          New-Item -ItemType Directory -Path $unsignedDir -Force | Out-Null
 
           $releaseFiles = @(
             'install.cmd',
@@ -124,6 +125,122 @@ jobs:
             }
             Copy-Item -LiteralPath $file -Destination (Join-Path -Path $stageDir -ChildPath $file) -Force
           }
+
+          $signTargets = @('install.ps1', 'qpatch.ps1', 'uninstall.ps1')
+          foreach ($target in $signTargets) {
+            Copy-Item -LiteralPath (Join-Path -Path $stageDir -ChildPath $target) -Destination (Join-Path -Path $unsignedDir -ChildPath $target) -Force
+          }
+
+          "STAGE_DIR=$stageDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "UNSIGNED_DIR=$unsignedDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Configure SignPath signing
+        id: signpath_config
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_RELEASE_POLICY_SLUG: ${{ vars.SIGNPATH_RELEASE_POLICY_SLUG }}
+          SIGNPATH_TEST_POLICY_SLUG: ${{ vars.SIGNPATH_TEST_POLICY_SLUG }}
+          SIGNPATH_ARTIFACT_CONFIG_SLUG: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG }}
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF_FULL: ${{ github.ref }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $hasToken = -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN)
+          $hasOrg = -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_ORGANIZATION_ID)
+          $enabled = $hasToken -and $hasOrg
+          $isTagRelease = ($env:EVENT_NAME -eq 'push') -and ($env:GITHUB_REF_FULL -like 'refs/tags/v*')
+
+          $projectSlug = if ([string]::IsNullOrWhiteSpace($env:SIGNPATH_PROJECT_SLUG)) { 'quietpatch' } else { $env:SIGNPATH_PROJECT_SLUG.Trim() }
+          $artifactConfigSlug = if ([string]::IsNullOrWhiteSpace($env:SIGNPATH_ARTIFACT_CONFIG_SLUG)) { 'default' } else { $env:SIGNPATH_ARTIFACT_CONFIG_SLUG.Trim() }
+          $releasePolicy = if ([string]::IsNullOrWhiteSpace($env:SIGNPATH_RELEASE_POLICY_SLUG)) { 'release-signing' } else { $env:SIGNPATH_RELEASE_POLICY_SLUG.Trim() }
+          $testPolicy = if ([string]::IsNullOrWhiteSpace($env:SIGNPATH_TEST_POLICY_SLUG)) { 'test-signing' } else { $env:SIGNPATH_TEST_POLICY_SLUG.Trim() }
+          $policySlug = if ($isTagRelease) { $releasePolicy } else { $testPolicy }
+
+          "enabled=$($enabled.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "is_tag_release=$($isTagRelease.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "project_slug=$projectSlug" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "artifact_config_slug=$artifactConfigSlug" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "policy_slug=$policySlug" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Upload unsigned PowerShell scripts for SignPath
+        id: upload-unsigned-scripts
+        if: ${{ steps.signpath_config.outputs.enabled == 'true' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quietpatch-unsigned-scripts
+          path: dist/unsigned-scripts
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Sign PowerShell scripts with SignPath.io
+        id: signpath
+        if: ${{ steps.signpath_config.outputs.enabled == 'true' }}
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ steps.signpath_config.outputs.project_slug }}
+          signing-policy-slug: ${{ steps.signpath_config.outputs.policy_slug }}
+          artifact-configuration-slug: ${{ steps.signpath_config.outputs.artifact_config_slug }}
+          github-artifact-id: ${{ steps.upload-unsigned-scripts.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/signed-scripts
+
+      - name: Verify Authenticode signatures and apply signed scripts
+        shell: pwsh
+        env:
+          SIGNPATH_SIGNED: ${{ steps.signpath.outcome == 'success' }}
+          IS_TAG_RELEASE: ${{ steps.signpath_config.outputs.is_tag_release }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stageDir = $env:STAGE_DIR
+          $signedDir = Join-Path -Path 'dist' -ChildPath 'signed-scripts'
+          $signTargets = @('install.ps1', 'qpatch.ps1', 'uninstall.ps1')
+
+          if ($env:SIGNPATH_SIGNED -eq 'true') {
+            $subjects = New-Object -TypeName System.Collections.Generic.List[string]
+            foreach ($target in $signTargets) {
+              $signedPath = Join-Path -Path $signedDir -ChildPath $target
+              if (-not (Test-Path -LiteralPath $signedPath -PathType Leaf)) {
+                throw "Signed script missing from SignPath output: $signedPath"
+              }
+
+              $sig = Get-AuthenticodeSignature -LiteralPath $signedPath
+              if ($env:IS_TAG_RELEASE -eq 'true') {
+                if ($sig.Status -ne 'Valid') {
+                  throw "Authenticode signature verification failed for ${target}: Status=$($sig.Status), Message=$($sig.StatusMessage)"
+                }
+              } else {
+                if ($null -eq $sig.SignerCertificate) {
+                  throw "Test-signed script has no SignerCertificate: $target (Status=$($sig.Status))"
+                }
+              }
+
+              $signer = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { 'unknown' }
+              $subjects.Add($signer)
+              Copy-Item -LiteralPath $signedPath -Destination (Join-Path -Path $stageDir -ChildPath $target) -Force
+              Write-Host "Verified signature on ${target}: Status=$($sig.Status), Signer=$signer" -ForegroundColor Green
+            }
+
+            'IS_SIGNED=true' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            'SIGNING_NOTE=Authenticode-signed via SignPath.io (certificate by SignPath Foundation).' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          } else {
+            Write-Host 'SIGNPATH_API_TOKEN or SIGNPATH_ORGANIZATION_ID not configured; continuing with unsigned scripts.' -ForegroundColor Yellow
+            'IS_SIGNED=false' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            'SIGNING_NOTE=Authenticode code signing: pending SignPath.io onboarding (see CODE_SIGNING_POLICY.md).' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          }
+
+      - name: Build release archive and SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = $env:RELEASE_TAG
+          $stageDir = $env:STAGE_DIR
+          $zipPath = Join-Path -Path 'dist' -ChildPath "QuietPatch-Windows-Universal-$tag.zip"
+          $sumsPath = Join-Path -Path 'dist' -ChildPath 'SHA256SUMS.txt'
 
           Compress-Archive -Path (Join-Path -Path $stageDir -ChildPath '*') -DestinationPath $zipPath -CompressionLevel Optimal -Force
 
@@ -222,9 +339,25 @@ jobs:
             '```powershell',
             "Get-FileHash .\$zipName -Algorithm SHA256",
             'Get-Content .\SHA256SUMS.txt',
-            '```',
+            '```'
+          )
+
+          if ($env:IS_SIGNED -eq 'true') {
+            $notes += @(
+              '',
+              '3. **Verify Authenticode signatures (PowerShell):**',
+              '```powershell',
+              "Get-AuthenticodeSignature .\install.ps1, .\qpatch.ps1, .\uninstall.ps1 | Format-Table Path, Status, @{N='Signer';E={`$_.SignerCertificate.Subject}} -AutoSize",
+              '```',
+              '',
+              'Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).'
+            )
+          }
+
+          $notes += @(
             '',
-            '### Security scan',
+            '### Code signing & security scan',
+            "- $env:SIGNING_NOTE",
             "- $env:VT_NOTE"
           )
           $notes | Set-Content -LiteralPath $notesFile -Encoding utf8

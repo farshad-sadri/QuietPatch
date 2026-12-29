@@ -103,7 +103,7 @@ window.QUIETPATCH_I18N = {
       mini_3_title: 'Clean Uninstall',
       mini_3_desc: 'Double-click uninstall.cmd to remove every file, task, and PATH entry',
       mini_4_title: 'Free Forever',
-      mini_4_desc: 'MITNC-1.1 source-available — no ads, no accounts, no telemetry',
+      mini_4_desc: 'MIT open-source — no ads, no accounts, no telemetry',
 
       download_eyebrow: 'Download & Quick Start',
       download_title: 'Ready to try it in under a minute?',
@@ -117,7 +117,7 @@ window.QUIETPATCH_I18N = {
       dl_checksum_prefix: 'Verify download checksum:',
       dl_checksum_link: 'SHA256SUMS.txt',
       dl_meta_size: 'Tiny plain-text scripts',
-      dl_meta_license: 'MITNC-1.1 License',
+      dl_meta_license: 'MIT License',
       dl_meta_deps: 'Zero dependencies',
 
       qs_title: 'Quick Start (3 simple steps)',
@@ -178,9 +178,10 @@ window.QUIETPATCH_I18N = {
 
       honest_title: 'An honest note about Windows code signing',
       honest_desc:
-        'Because QuietPatch is a free open-source project without a paid commercial EV certificate, its scripts aren’t Authenticode-signed yet. Free open-source signing via SignPath.io is on our roadmap — meanwhile, plain-text source, CI checks, OpenSSF Scorecard, SHA-256 checksums, and SLSA attestations let you verify every byte',
+        'QuietPatch’s SignPath.io Code Signing Policy and GitHub Actions signing pipeline are ready, with free open-source SignPath Foundation onboarding in progress — meanwhile, plain-text source, CI checks, OpenSSF Scorecard, SHA-256 checksums, and SLSA attestations let you verify every byte',
 
       sec_link_policy: 'Read our Security Guide',
+      sec_link_signing: 'Read Code Signing Policy',
       sec_link_ci: 'See Automated Security Checks',
       sec_link_scorecard: 'View Independent Safety Score',
 
@@ -262,9 +263,9 @@ window.QUIETPATCH_I18N = {
       req_deps_label: 'Dependencies',
       req_deps_val: 'None (0 external installs)',
       req_lic_label: 'License',
-      req_lic_val: 'MITNC-1.1 (Source-Available)',
+      req_lic_val: 'MIT (OSI Open Source)',
       acc_req_note:
-        'Core files: install.cmd / install.ps1 (hardened installer), qpatch.cmd / qpatch.ps1 (8-step updater), uninstall.cmd / uninstall.ps1 (complete cleanup), exclusions.txt, SECURITY.md, CHANGELOG.md, and SHA-pinned .github/workflows/',
+        'Core files: install.cmd / install.ps1 (hardened installer), qpatch.cmd / qpatch.ps1 (8-step updater), uninstall.cmd / uninstall.ps1 (complete cleanup), exclusions.txt, SECURITY.md, CODE_SIGNING_POLICY.md, CHANGELOG.md, and SHA-pinned .github/workflows/',
 
       road_eyebrow: 'Roadmap',
       road_title: 'Where QuietPatch is headed',
@@ -278,7 +279,7 @@ window.QUIETPATCH_I18N = {
       road_2_title: 'Security Hardening & Supply-Chain Verification',
       road_2_desc: 'Moved executables to C:\\Program Files\\QuietPatch, switched to Machine PATH, added privilege separation, alias and ACL verification, renamed CLI to qpatch, and enabled PSScriptAnalyzer CI, OpenSSF Scorecard, and SLSA attestations',
       road_3_title: 'Official Site, Verified Installers & Lean Releases',
-      road_3_desc: 'Launched the bilingual landing page on GitHub Pages, added SHA-256 verified one-line PowerShell and CMD installers, trimmed release archives to runtime files only (QuietPatch-Windows-Universal), and adopted MITNC-1.1',
+      road_3_desc: 'Launched the bilingual landing page on GitHub Pages, added SHA-256 verified one-line PowerShell and CMD installers, and trimmed release archives to runtime files only (QuietPatch-Windows-Universal)',
       road_4_title: 'Code Signing & Walkthrough Video',
       road_4_desc: 'Applying for free open-source Authenticode signing via SignPath.io, recording the full intro walkthrough video, and refining update summary readability',
       road_5_title: 'QuietPatch for macOS',
@@ -297,7 +298,7 @@ window.QUIETPATCH_I18N = {
       footer_changelog: 'Changelog',
       footer_report: 'Report a Vulnerability',
       footer_copy_prefix: 'QuietPatch · ',
-      footer_copy_license_link: 'Source-available under MITNC-1.1',
+      footer_copy_license_link: 'Open-source under MIT License',
       footer_copy_suffix: ' · Built cleanly with zero bloat',
       footer_note: 'Hosted on GitHub · No cookies, no trackers',
 
@@ -397,7 +398,7 @@ window.QUIETPATCH_I18N = {
       mini_3_title: 'حذف کامل و تمیز',
       mini_3_desc: 'با دابل‌کلیک روی uninstall.cmd همه فایل‌ها، تسک و مسیر PATH پاک می‌شوند',
       mini_4_title: 'همیشه رایگان',
-      mini_4_desc: 'سورس در دسترس تحت مجوز MITNC-1.1 — بدون تبلیغ، بدون ساخت حساب کاربری و بدون ردیابی',
+      mini_4_desc: 'متن‌باز تحت مجوز MIT — بدون تبلیغ، بدون ساخت حساب کاربری و بدون ردیابی',
 
       download_eyebrow: 'دانلود و شروع سریع',
       download_title: 'کمتر از یک دقیقه آماده اجراست',
@@ -411,7 +412,7 @@ window.QUIETPATCH_I18N = {
       dl_checksum_prefix: 'بررسی اصالت فایل دانلودی:',
       dl_checksum_link: 'SHA256SUMS.txt',
       dl_meta_size: 'اسکریپت‌های متنی بسیار سبک',
-      dl_meta_license: 'مجوز MITNC-1.1',
+      dl_meta_license: 'مجوز MIT',
       dl_meta_deps: 'بدون وابستگی اضافه',
 
       qs_title: 'شروع سریع (۳ قدم ساده)',
@@ -472,9 +473,10 @@ window.QUIETPATCH_I18N = {
 
       honest_title: 'یک توضیح صادقانه درباره امضای دیجیتال ویندوز (Authenticode)',
       honest_desc:
-        'چون QuietPatch یک پروژه رایگان و متن‌باز است و فعلاً گواهی تجاری EV ندارد، فایل‌های .ps1 دارای امضای تجاری Authenticode نیستند. دریافت امضای رایگان متن‌باز از SignPath.io در نقشه راه قرار دارد — تا آن زمان، سورس کاملاً خوانا، CI خودکار، OpenSSF Scorecard، هش SHA-256 و گواهی SLSA به شما اجازه می‌دهند تک‌تک بایت‌ها را راستی‌آزمایی کنید',
+        'سیاست امضای دیجیتال SignPath.io و پایپ‌لاین امضای خودکار GitHub Actions برای QuietPatch آماده شده‌اند و فرآیند دریافت گواهی رایگان متن‌باز از SignPath Foundation در جریان است — تا آن زمان، سورس کاملاً خوانا، CI خودکار، OpenSSF Scorecard، هش SHA-256 و گواهی SLSA به شما اجازه می‌دهند تک‌تک بایت‌ها را راستی‌آزمایی کنید',
 
       sec_link_policy: 'راهنمای کامل امنیت پروژه',
+      sec_link_signing: 'سیاست امضای دیجیتال (SignPath)',
       sec_link_ci: 'مشاهده بررسی‌های امنیتی خودکار',
       sec_link_scorecard: 'مشاهده امتیاز مستقل امنیت',
 
@@ -556,9 +558,9 @@ window.QUIETPATCH_I18N = {
       req_deps_label: 'وابستگی‌ها',
       req_deps_val: 'هیچ (صفر نصب اضافه)',
       req_lic_label: 'مجوز',
-      req_lic_val: 'MITNC-1.1 (Source-Available)',
+      req_lic_val: 'MIT (متن‌باز رسمی OSI)',
       acc_req_note:
-        'فایل‌های اصلی: install.cmd / install.ps1 (نصب‌کننده امن)، qpatch.cmd / qpatch.ps1 (موتور ۸ مرحله‌ای)، uninstall.cmd / uninstall.ps1 (حذف کامل)، exclusions.txt، SECURITY.md، CHANGELOG.md و پایپ‌لاین‌های .github/workflows/',
+        'فایل‌های اصلی: install.cmd / install.ps1 (نصب‌کننده امن)، qpatch.cmd / qpatch.ps1 (موتور ۸ مرحله‌ای)، uninstall.cmd / uninstall.ps1 (حذف کامل)، exclusions.txt، SECURITY.md، CODE_SIGNING_POLICY.md، CHANGELOG.md و پایپ‌لاین‌های .github/workflows/',
 
       road_eyebrow: 'نقشه راه',
       road_title: 'مسیر پیش روی QuietPatch',
@@ -572,7 +574,7 @@ window.QUIETPATCH_I18N = {
       road_2_title: 'مقاوم‌سازی امنیتی و زنجیره تأمین',
       road_2_desc: 'انتقال اسکریپت‌ها به C:\\Program Files\\QuietPatch، استفاده از Machine PATH، تفکیک دسترسی، بررسی alias و ACL، تغییر نام دستور به qpatch، راه‌اندازی PSScriptAnalyzer CI، OpenSSF Scorecard و SLSA',
       road_3_title: 'سایت رسمی، نصب یک‌خطی تأییدشده و انتشار سبک',
-      road_3_desc: 'راه‌اندازی لندینگ دوزبانه روی گیت‌هاب، افزودن دستورهای نصب یک‌خطی PowerShell و CMD با راستی‌آزمایی SHA-256، سبک‌سازی بسته انتشار (QuietPatch-Windows-Universal) فقط با فایل‌های اجرایی و تغییر مجوز به MITNC-1.1',
+      road_3_desc: 'راه‌اندازی لندینگ دوزبانه روی گیت‌هاب، افزودن دستورهای نصب یک‌خطی PowerShell و CMD با راستی‌آزمایی SHA-256 و سبک‌سازی بسته انتشار (QuietPatch-Windows-Universal) فقط با فایل‌های اجرایی',
       road_4_title: 'امضای دیجیتال رایگان و ویدئوی معرفی',
       road_4_desc: 'درخواست امضای رایگان متن‌باز Authenticode از SignPath.io، ضبط ویدئوی کامل معرفی و خواناتر کردن گزارش پایانی',
       road_5_title: 'نسخه مک‌اواس',
@@ -591,7 +593,7 @@ window.QUIETPATCH_I18N = {
       footer_changelog: 'لاگ تغییرات',
       footer_report: 'گزارش آسیب‌پذیری',
       footer_copy_prefix: 'QuietPatch · ',
-      footer_copy_license_link: 'تحت مجوز MITNC-1.1',
+      footer_copy_license_link: 'متن‌باز تحت مجوز MIT',
       footer_copy_suffix: ' · ساخته‌شده بدون شلوغی و برنامه اضافه',
       footer_note: 'میزبانی‌شده روی گیت‌هاب · بدون کوکی و بدون ردیابی',
 

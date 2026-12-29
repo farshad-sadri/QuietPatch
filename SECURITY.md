@@ -85,11 +85,22 @@ QuietPatch release archives are clean (`0` vendor detections). Automated dynamic
 - **WMI / CIM calls:** Used for Microsoft Defender status/signature checks and triggering the native Microsoft Store background scan (`MDM_EnterpriseModernAppManagement_AppManagement01.UpdateScanMethod`).
 - **DNS lookup to `registry.npmjs.org`:** Triggered by `npm outdated -g --parseable` when checking global npm packages in user-space.
 - **`-ExecutionPolicy` flags:** `.cmd` wrappers use `-ExecutionPolicy Bypass` so manually downloaded ZIP archives (which carry a `Zone.Identifier` Mark-of-the-Web stream) can launch after Explorer extraction. Internal self-elevation and the Scheduled Task use `-ExecutionPolicy RemoteSigned` whenever no `Zone.Identifier` stream is present.
-- **Unsigned PowerShell scripts:** QuietPatch ships plain-text scripts without a commercial Authenticode certificate (see the SignPath.io roadmap below).
+- **Unsigned PowerShell scripts (SignPath.io onboarding in progress):** QuietPatch ships plain-text scripts prepared for free open-source Authenticode signing via **SignPath.io** / **SignPath Foundation** (see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)).
 
-## Authenticode Code Signing Roadmap
+## Authenticode Code Signing (SignPath.io)
 
-Because QuietPatch is a free, open-source PowerShell project without a paid commercial EV certificate, its `.ps1` files are not currently signed with a commercial Authenticode certificate. We track eligibility for free open-source code signing via **SignPath.io** as a future enhancement. In the meantime, plain-text source review, PSScriptAnalyzer CI, OpenSSF Scorecard, `SHA256SUMS.txt`, and GitHub SLSA Artifact Attestations provide end-to-end integrity verification.
+QuietPatch is licensed under the OSI-approved [MIT License](LICENSE) and is prepared for free open-source Authenticode code signing through **SignPath.io** with certificates issued by **SignPath Foundation**. Full signing governance, team roles, privacy policy, and verification details are published in **[CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)**.
+
+- **Artifact Configuration:** [`.github/signpath/artifact-configuration.xml`](.github/signpath/artifact-configuration.xml) signs `install.ps1`, `qpatch.ps1`, and `uninstall.ps1`.
+- **CI Integration:** [`.github/workflows/release.yml`](.github/workflows/release.yml) submits artifacts via SHA-pinned `signpath/github-action-submit-signing-request@v3.3`, verifies signatures with `Get-AuthenticodeSignature`, and activates automatically once SignPath repository credentials (`SIGNPATH_API_TOKEN` secret and `SIGNPATH_ORGANIZATION_ID` variable) are configured.
+- **Verify signed scripts (PowerShell):**
+
+```powershell
+Get-AuthenticodeSignature .\install.ps1, .\qpatch.ps1, .\uninstall.ps1 |
+    Format-Table Path, Status, @{ Name = 'Signer'; Expression = { $_.SignerCertificate.Subject } } -AutoSize
+```
+
+Until SignPath Foundation onboarding is finalized, plain-text source review, PSScriptAnalyzer CI, OpenSSF Scorecard, `SHA256SUMS.txt`, and GitHub SLSA Artifact Attestations provide end-to-end integrity verification.
 
 ## Reporting a Vulnerability
 

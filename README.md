@@ -9,11 +9,11 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/farshad-sadri/QuietPatch/badge)](https://scorecard.dev/viewer/?uri=github.com/farshad-sadri/QuietPatch)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%26%20Linux%20(Soon)-131e29?logo=windows&logoColor=8ce831)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-1d9e49?logo=powershell&logoColor=white)
-![License](https://img.shields.io/badge/license-MITNC--1.1-green)
+![License](https://img.shields.io/badge/license-MIT-green)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-22c55e)
 ![Audit](https://img.shields.io/badge/source-100%25%20Plain--Text%20Scripts-1d9e49)
 
-> **QuietPatch** is a source-available, single-command updater that keeps your operating system, antivirus, and installed apps patched from **official, standard sources** — quietly, safely, tamper-resistantly, and with zero extra software to install. Visit the official landing page at **[farshad-sadri.github.io/QuietPatch](https://farshad-sadri.github.io/QuietPatch/)**.
+> **QuietPatch** is a free, open-source, single-command updater that keeps your operating system, antivirus, and installed apps patched from **official, standard sources** — quietly, safely, tamper-resistantly, and with zero extra software to install. Visit the official landing page at **[farshad-sadri.github.io/QuietPatch](https://farshad-sadri.github.io/QuietPatch/)**.
 
 ---
 
@@ -197,6 +197,7 @@ Adobe
 | `uninstall.cmd` / `uninstall.ps1` | Removes Scheduled Task, Machine/User `PATH` entries, `C:\Program Files\QuietPatch`, and `%LOCALAPPDATA%\QuietPatch` |
 | `exclusions.txt` | User-editable package exclusion list stored at `%LOCALAPPDATA%\QuietPatch\exclusions.txt` |
 | `SECURITY.md` | Security policy, threat model, release verification guide, and private vulnerability reporting |
+| `CODE_SIGNING_POLICY.md` | SignPath.io / SignPath Foundation code signing policy, team roles, and verification guide |
 | `PSScriptAnalyzerSettings.psd1` | Microsoft PSScriptAnalyzer configuration used by CI |
 | `.github/workflows/` | SHA-pinned `security-ci.yml`, `scorecard.yml`, and `release.yml` pipelines |
 | `VERSION` / `CHANGELOG.md` | Current release number (`1.2.0`) and Keep a Changelog history |
@@ -254,7 +255,7 @@ Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Inv
 .\qpatch.ps1 -NoElevate -SkipWindowsUpdate
 ```
 
-> **Note on Windows Authenticode code signing:** Because QuietPatch is a free open-source script without a paid commercial EV certificate, its `.ps1` files are not currently signed with a commercial Authenticode certificate (free open-source signing via **SignPath.io** is on our roadmap — see [SECURITY.md](SECURITY.md)). Plain-text source inspection, PSScriptAnalyzer CI, OpenSSF Scorecard, `SHA256SUMS.txt`, and GitHub SLSA Attestations provide transparent end-to-end verification in the meantime.
+> **Note on Windows Authenticode code signing:** QuietPatch is licensed under the OSI-approved MIT License, and its [Code Signing Policy](CODE_SIGNING_POLICY.md) and GitHub Actions signing pipeline (via **SignPath.io** / **SignPath Foundation**) are prepared and awaiting final onboarding activation. Plain-text source inspection, PSScriptAnalyzer CI, OpenSSF Scorecard, `SHA256SUMS.txt`, and GitHub SLSA Attestations provide transparent end-to-end verification in the meantime.
 
 ---
 
@@ -273,4 +274,4 @@ QuietPatch follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATC
 
 ## 📄 License
 
-Released under the **[MIT + No Capture License (MITNC-1.1)](LICENSE)** (`LicenseRef-MITNC-1.1`, [the-shop/mitnc](https://github.com/the-shop/mitnc)) — a source-available license permitting free use, modification, distribution, and commercial use for everyone except Excluded Parties.
+Released under the **[MIT License](LICENSE)** — free to use, modify, and distribute.
