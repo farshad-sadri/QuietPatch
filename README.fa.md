@@ -6,16 +6,17 @@
   <p><a href="README.md">English</a> | <strong>فارسی</strong></p>
 </div>
 
-![Version](https://img.shields.io/badge/version-1.1.1-131e29)
+![Version](https://img.shields.io/badge/version-1.2.0-131e29)
+[![Website](https://img.shields.io/badge/website-farshad--sadri.github.io-1d9e49)](https://farshad-sadri.github.io/QuietPatch/)
 [![Security CI](https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml/badge.svg)](https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/farshad-sadri/QuietPatch/badge)](https://scorecard.dev/viewer/?uri=github.com/farshad-sadri/QuietPatch)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%26%20Linux%20(Soon)-131e29?logo=windows&logoColor=8ce831)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-1d9e49?logo=powershell&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-22c55e)
+![License](https://img.shields.io/badge/license-MITNC--1.1-green)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-22c55e)
 ![Audit](https://img.shields.io/badge/source-100%25%20Plain--Text%20Scripts-1d9e49)
 
-> **QuietPatch** یک ابزار متن‌باز و تک‌دستوری است که سیستم‌عامل، آنتی‌ویروس و تمام برنامه‌های نصب‌شده را **فقط از منابع رسمی و استاندارد** به‌روز نگه می‌دارد — بی‌صدا، ایمن، مقاوم در برابر دستکاری و بدون نیاز به نصب هیچ برنامه اضافه‌ای.
+> **QuietPatch** یک ابزار تک‌دستوری و در دسترس با سورس کامل است که سیستم‌عامل، آنتی‌ویروس و تمام برنامه‌های نصب‌شده را **فقط از منابع رسمی و استاندارد** به‌روز نگه می‌دارد — بی‌صدا، ایمن، مقاوم در برابر دستکاری و بدون نیاز به نصب هیچ برنامه اضافه‌ای. صفحه رسمی پروژه: **[farshad-sadri.github.io/QuietPatch](https://farshad-sadri.github.io/QuietPatch/)**.
 
 ---
 
@@ -83,7 +84,7 @@
 
 | سیستم‌عامل | وضعیت | منابع آپدیت | لینک دانلود |
 | :--- | :---: | :--- | :--- |
-| **Windows (10 / 11)** | ✅ آماده (`v1.1.1`) | Windows Update، Defender، WinGet، MS Store، Chocolatey، Scoop، WSL2، ابزارهای توسعه | [انتشارها (Releases)](https://github.com/farshad-sadri/QuietPatch/releases) · [دانلود سورس ZIP](https://github.com/farshad-sadri/QuietPatch/archive/refs/heads/main.zip) |
+| **Windows (10 / 11)** | ✅ آماده (`v1.2.0`) | Windows Update، Defender، WinGet، MS Store، Chocolatey، Scoop، WSL2، ابزارهای توسعه | [انتشارها (Releases)](https://github.com/farshad-sadri/QuietPatch/releases) · [وب‌سایت رسمی](https://farshad-sadri.github.io/QuietPatch/) |
 | **macOS (Apple Silicon & Intel)** | 🚧 به‌زودی | `softwareupdate`، Homebrew، Mac App Store (`mas`)، ابزارهای توسعه | *در دست برنامه‌ریزی* |
 | **Linux (Ubuntu / Debian / Fedora / Arch)** | 🚧 به‌زودی | `apt` / `dnf` / `pacman`، Flatpak، Snap، `fwupd`، ابزارهای توسعه | *در دست برنامه‌ریزی* |
 
@@ -92,7 +93,25 @@
 <a id="quick-start"></a>
 ## 🚀 شروع سریع (ویندوز)
 
-۱. آخرین نسخه را از صفحه [Releases](https://github.com/farshad-sadri/QuietPatch/releases) دانلود و در هر پوشه‌ای (مثلاً `Downloads`) از حالت فشرده خارج (**Extract**) کنید.
+### روش ۱: نصب تک‌خطی مستقیم از ترمینال (پیشنهادی)
+
+این دستورها **فقط** آخرین نسخه رسمی `QuietPatch-Windows-Universal-*.zip` را از GitHub Releases دانلود می‌کنند، هش **SHA-256** آن را با `SHA256SUMS.txt` راستی‌آزمایی می‌کنند، در یک پوشه موقت استخراج کرده و `install.ps1` را اجرا می‌کنند (بدون `iex` یا اجرای مستقیم از برنچ raw).
+
+**PowerShell:**
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol=3072; $r=Invoke-RestMethod 'https://api.github.com/repos/farshad-sadri/QuietPatch/releases/latest'; $a=$r.assets|Where-Object{$_.name -like 'QuietPatch-Windows-Universal-*.zip'}|Select-Object -First 1; $s=$r.assets|Where-Object{$_.name -eq 'SHA256SUMS.txt'}|Select-Object -First 1; $d=Join-Path $env:TEMP 'QuietPatch-Install'; Remove-Item $d -Recurse -Force -EA 0; New-Item $d -ItemType Directory -Force|Out-Null; $z=Join-Path $d $a.name; Invoke-WebRequest $a.browser_download_url -OutFile $z; if($s){$sf=Join-Path $d 'SHA256SUMS.txt'; Invoke-WebRequest $s.browser_download_url -OutFile $sf; $h=(Get-FileHash $z -Algorithm SHA256).Hash.ToLower(); if(-not ((Get-Content $sf) -match "^$h\s+")){throw 'SHA-256 mismatch!'}}; Expand-Archive $z $d -Force; & (Join-Path $d 'install.ps1')
+```
+
+**Command Prompt (`cmd`):**
+
+```cmd
+powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=3072; $r=Invoke-RestMethod 'https://api.github.com/repos/farshad-sadri/QuietPatch/releases/latest'; $a=$r.assets|Where-Object{$_.name -like 'QuietPatch-Windows-Universal-*.zip'}|Select-Object -First 1; $s=$r.assets|Where-Object{$_.name -eq 'SHA256SUMS.txt'}|Select-Object -First 1; $d=Join-Path $env:TEMP 'QuietPatch-Install'; Remove-Item $d -Recurse -Force -EA 0; New-Item $d -ItemType Directory -Force|Out-Null; $z=Join-Path $d $a.name; Invoke-WebRequest $a.browser_download_url -OutFile $z; if($s){$sf=Join-Path $d 'SHA256SUMS.txt'; Invoke-WebRequest $s.browser_download_url -OutFile $sf; $h=(Get-FileHash $z -Algorithm SHA256).Hash.ToLower(); if(-not ((Get-Content $sf) -match ('^'+$h+'\s+'))){throw 'SHA-256 mismatch!'}}; Expand-Archive $z $d -Force; & (Join-Path $d 'install.ps1')"
+```
+
+### روش ۲: دانلود دستی ZIP
+
+۱. آخرین نسخه `QuietPatch-Windows-Universal-*.zip` را از صفحه [Releases](https://github.com/farshad-sadri/QuietPatch/releases) دانلود و در هر پوشه‌ای (مثلاً `Downloads`) از حالت فشرده خارج (**Extract**) کنید.
 ۲. روی فایل **`install.cmd`** دابل‌کلیک کنید:
    - فقط **یک بار** دسترسی Administrator می‌گیرد تا فایل‌های اجرایی را در پوشه محافظت‌شده **`C:\Program Files\QuietPatch`** نصب کند (غیرقابل ویرایش برای برنامه‌های عادی/غیرادمین).
    - فقط فایل‌های کپی‌شده خودش را `Unblock-File` می‌کند تا ویندوز به دلیل دانلود از اینترنت بلاکشان نکند.
@@ -152,7 +171,7 @@ Adobe
 | `qpatch` | `-IncludeUnknown` | ارسال `--include-unknown` به `winget upgrade` (با حفظ کامل `exclusions.txt`) |
 | `qpatch` | `-NoPause` *(نام مستعار: `-AutoClose`)* | خروج فوری در پایان بدون منتظر ماندن برای Enter |
 | `qpatch` | `-NoElevate` | اجرا بدون درخواست دسترسی Administrator (مرحله Windows Update رد می‌شود) |
-| `qpatch` | `-Version` | نمایش نسخه نصب‌شده (`QuietPatch v1.1.1`) و خروج |
+| `qpatch` | `-Version` | نمایش نسخه نصب‌شده (`QuietPatch v1.2.0`) و خروج |
 | `install.ps1` | `-SkipTask` | نصب فایل‌ها و تنظیم `PATH` بدون پرسیدن درباره ساخت تسک زمان‌بندی‌شده |
 | `install.ps1` | `-NoPause` | بسته‌شدن خودکار پنجره بعد از اتمام نصب |
 | `uninstall.ps1` | `-NoPause` | بسته‌شدن خودکار پنجره بعد از اتمام حذف |
@@ -181,7 +200,7 @@ Adobe
 | `SECURITY.md` | سند کامل سیاست امنیتی، مدل تهدید، نحوه راستی‌آزمایی و گزارش آسیب‌پذیری |
 | `PSScriptAnalyzerSettings.psd1` | تنظیمات تحلیل ایستای خودکار مایکروسافت (PSScriptAnalyzer) |
 | `.github/workflows/` | پایپ‌لاین‌های `security-ci.yml`، `scorecard.yml` و `release.yml` (با پین کردن commit SHA) |
-| `VERSION` / `CHANGELOG.md` | شماره نسخه فعلی (`1.1.1`) و تاریخچه تغییرات |
+| `VERSION` / `CHANGELOG.md` | شماره نسخه فعلی (`1.2.0`) و تاریخچه تغییرات |
 
 - **سیستم‌عامل:** ویندوز ۱۰ یا ۱۱
 - **محیط اجرا:** Windows PowerShell 5.1 یا بالاتر (به‌صورت پیش‌فرض روی ویندوز)
@@ -213,13 +232,13 @@ Adobe
 ۱. **تأیید اصالت ساخت (SLSA Provenance با GitHub CLI):**
 
 ```powershell
-gh attestation verify QuietPatch-v1.1.1.zip --repo farshad-sadri/QuietPatch
+gh attestation verify QuietPatch-Windows-Universal-v1.2.0.zip --repo farshad-sadri/QuietPatch
 ```
 
 ۲. **مقایسه هش SHA-256 با فایل `SHA256SUMS.txt`:**
 
 ```powershell
-Get-FileHash .\QuietPatch-v1.1.1.zip -Algorithm SHA256
+Get-FileHash .\QuietPatch-Windows-Universal-v1.2.0.zip -Algorithm SHA256
 Get-FileHash .\*.ps1, .\*.cmd -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
@@ -255,5 +274,5 @@ Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Inv
 
 ## 📄 مجوز (License)
 
-منتشرشده تحت مجوز [MIT License](LICENSE).
+منتشرشده تحت مجوز **[MIT + No Capture License (MITNC-1.1)](LICENSE)** (`LicenseRef-MITNC-1.1`، [the-shop/mitnc](https://github.com/the-shop/mitnc)) — مجوز source-available با امکان استفاده، ویرایش، انتشار و استفاده تجاری رایگان برای همه به‌جز طرف‌های مستثنی‌شده (Excluded Parties).
 </div>

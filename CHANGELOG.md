@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
+### Added
+- **One-line verified terminal installers** in `README.md`, `README.fa.md`, release notes, and the landing page for both **PowerShell** and **Command Prompt (`cmd`)**, fetching directly from GitHub Releases and verifying SHA-256 against `SHA256SUMS.txt` before running `install.ps1` (no `iex` or raw branch piping).
+- **Official GitHub Pages landing site (`docs/`)** prepared for `https://farshad-sadri.github.io/QuietPatch/`, including `.nojekyll`, dynamic release asset lookup, and bilingual (`EN`/`FA`) copy.
+
+### Changed
+- **Standardized release package naming & lean contents**: `.github/workflows/release.yml` now builds `QuietPatch-Windows-Universal-v<version>.zip` containing only runtime files (`install.cmd`, `install.ps1`, `qpatch.cmd`, `qpatch.ps1`, `uninstall.cmd`, `uninstall.ps1`, `exclusions.txt`, `VERSION`, `LICENSE`).
+- **License updated to MIT + No Capture License (`MITNC-1.1`)** (`LicenseRef-MITNC-1.1`, `https://github.com/the-shop/mitnc`) across `LICENSE`, docs, badges, and landing page.
+- Bumped version to `1.2.0` across `VERSION`, `qpatch.ps1`, `install.ps1`, `README.md`, `README.fa.md`, `SECURITY.md`, and `docs/`.
+
 ## [1.1.1] - 2026-12-29
 
 ### Changed

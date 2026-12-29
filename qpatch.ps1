@@ -49,7 +49,7 @@ param(
     [switch]$Version
 )
 
-$script:QuietPatchVersion = '1.1.1'
+$script:QuietPatchVersion = '1.2.0'
 
 if ($Version) {
     Write-Output "QuietPatch v$script:QuietPatchVersion"

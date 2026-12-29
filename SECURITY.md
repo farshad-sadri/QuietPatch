@@ -53,7 +53,7 @@ Every push and pull request to `main` is verified by GitHub Actions using SHA-pi
 ### 1. Verify SLSA Build Provenance (GitHub CLI)
 
 ```powershell
-gh attestation verify QuietPatch-v1.1.1.zip --repo farshad-sadri/QuietPatch
+gh attestation verify QuietPatch-Windows-Universal-v1.2.0.zip --repo farshad-sadri/QuietPatch
 ```
 
 This cryptographically proves the ZIP file was built by this repository's public GitHub Actions workflow from the exact public commit.
@@ -63,7 +63,7 @@ This cryptographically proves the ZIP file was built by this repository's public
 Download `SHA256SUMS.txt` alongside the release ZIP and compare hashes:
 
 ```powershell
-Get-FileHash .\QuietPatch-v1.1.1.zip -Algorithm SHA256
+Get-FileHash .\QuietPatch-Windows-Universal-v1.2.0.zip -Algorithm SHA256
 Get-FileHash .\*.ps1, .\*.cmd -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```

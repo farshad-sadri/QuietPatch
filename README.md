@@ -3,16 +3,17 @@
   <p><strong>English</strong> | <a href="README.fa.md">فارسی (Persian)</a></p>
 </div>
 
-![Version](https://img.shields.io/badge/version-1.1.1-131e29)
+![Version](https://img.shields.io/badge/version-1.2.0-131e29)
+[![Website](https://img.shields.io/badge/website-farshad--sadri.github.io-1d9e49)](https://farshad-sadri.github.io/QuietPatch/)
 [![Security CI](https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml/badge.svg)](https://github.com/farshad-sadri/QuietPatch/actions/workflows/security-ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/farshad-sadri/QuietPatch/badge)](https://scorecard.dev/viewer/?uri=github.com/farshad-sadri/QuietPatch)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%26%20Linux%20(Soon)-131e29?logo=windows&logoColor=8ce831)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-1d9e49?logo=powershell&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-22c55e)
+![License](https://img.shields.io/badge/license-MITNC--1.1-green)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-22c55e)
 ![Audit](https://img.shields.io/badge/source-100%25%20Plain--Text%20Scripts-1d9e49)
 
-> **QuietPatch** is an open-source, single-command updater that keeps your operating system, antivirus, and installed apps patched from **official, standard sources** — quietly, safely, tamper-resistantly, and with zero extra software to install.
+> **QuietPatch** is a source-available, single-command updater that keeps your operating system, antivirus, and installed apps patched from **official, standard sources** — quietly, safely, tamper-resistantly, and with zero extra software to install. Visit the official landing page at **[farshad-sadri.github.io/QuietPatch](https://farshad-sadri.github.io/QuietPatch/)**.
 
 ---
 
@@ -80,7 +81,7 @@ QuietPatch is designed to grow into a multi-platform updater — Windows is read
 
 | Platform | Status | Update Sources | Download |
 | :--- | :---: | :--- | :--- |
-| **Windows (10 / 11)** | ✅ Ready (`v1.1.1`) | Windows Update, Defender, WinGet, MS Store, Chocolatey, Scoop, WSL2, Dev Tools | [Releases](https://github.com/farshad-sadri/QuietPatch/releases) · [Download Source ZIP](https://github.com/farshad-sadri/QuietPatch/archive/refs/heads/main.zip) |
+| **Windows (10 / 11)** | ✅ Ready (`v1.2.0`) | Windows Update, Defender, WinGet, MS Store, Chocolatey, Scoop, WSL2, Dev Tools | [Releases](https://github.com/farshad-sadri/QuietPatch/releases) · [Website](https://farshad-sadri.github.io/QuietPatch/) |
 | **macOS (Apple Silicon & Intel)** | 🚧 Coming Soon | `softwareupdate`, Homebrew, Mac App Store (`mas`), Dev Tools | *Planned* |
 | **Linux (Ubuntu / Debian / Fedora / Arch)** | 🚧 Coming Soon | `apt` / `dnf` / `pacman`, Flatpak, Snap, `fwupd`, Dev Tools | *Planned* |
 
@@ -89,7 +90,25 @@ QuietPatch is designed to grow into a multi-platform updater — Windows is read
 <a id="quick-start"></a>
 ## 🚀 Quick Start (Windows)
 
-1. **Download & extract** the latest release ZIP from [Releases](https://github.com/farshad-sadri/QuietPatch/releases) into any folder (for example, your `Downloads` folder).
+### Option 1: One-Line Terminal Install (Recommended)
+
+These commands download **only** the latest official `QuietPatch-Windows-Universal-*.zip` release from GitHub, verify its **SHA-256** checksum against `SHA256SUMS.txt`, extract it to a temp folder, and launch `install.ps1` (no `iex` or raw branch piping).
+
+**PowerShell:**
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol=3072; $r=Invoke-RestMethod 'https://api.github.com/repos/farshad-sadri/QuietPatch/releases/latest'; $a=$r.assets|Where-Object{$_.name -like 'QuietPatch-Windows-Universal-*.zip'}|Select-Object -First 1; $s=$r.assets|Where-Object{$_.name -eq 'SHA256SUMS.txt'}|Select-Object -First 1; $d=Join-Path $env:TEMP 'QuietPatch-Install'; Remove-Item $d -Recurse -Force -EA 0; New-Item $d -ItemType Directory -Force|Out-Null; $z=Join-Path $d $a.name; Invoke-WebRequest $a.browser_download_url -OutFile $z; if($s){$sf=Join-Path $d 'SHA256SUMS.txt'; Invoke-WebRequest $s.browser_download_url -OutFile $sf; $h=(Get-FileHash $z -Algorithm SHA256).Hash.ToLower(); if(-not ((Get-Content $sf) -match "^$h\s+")){throw 'SHA-256 mismatch!'}}; Expand-Archive $z $d -Force; & (Join-Path $d 'install.ps1')
+```
+
+**Command Prompt (`cmd`):**
+
+```cmd
+powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=3072; $r=Invoke-RestMethod 'https://api.github.com/repos/farshad-sadri/QuietPatch/releases/latest'; $a=$r.assets|Where-Object{$_.name -like 'QuietPatch-Windows-Universal-*.zip'}|Select-Object -First 1; $s=$r.assets|Where-Object{$_.name -eq 'SHA256SUMS.txt'}|Select-Object -First 1; $d=Join-Path $env:TEMP 'QuietPatch-Install'; Remove-Item $d -Recurse -Force -EA 0; New-Item $d -ItemType Directory -Force|Out-Null; $z=Join-Path $d $a.name; Invoke-WebRequest $a.browser_download_url -OutFile $z; if($s){$sf=Join-Path $d 'SHA256SUMS.txt'; Invoke-WebRequest $s.browser_download_url -OutFile $sf; $h=(Get-FileHash $z -Algorithm SHA256).Hash.ToLower(); if(-not ((Get-Content $sf) -match ('^'+$h+'\s+'))){throw 'SHA-256 mismatch!'}}; Expand-Archive $z $d -Force; & (Join-Path $d 'install.ps1')"
+```
+
+### Option 2: Manual ZIP Download
+
+1. **Download & extract** the latest `QuietPatch-Windows-Universal-*.zip` from [Releases](https://github.com/farshad-sadri/QuietPatch/releases) into any folder (for example, your `Downloads` folder).
 2. **Double-click `install.cmd`.**
    - Requests Administrator permission **once** to install executable scripts into the tamper-protected **`C:\Program Files\QuietPatch`** directory (not writable by non-admin apps).
    - Unblocks **only** QuietPatch's own copied files so Windows does not block downloaded scripts.
@@ -149,7 +168,7 @@ Adobe
 | `qpatch` | `-IncludeUnknown` | Passes `--include-unknown` to `winget upgrade` (exclusions still enforced) |
 | `qpatch` | `-NoPause` *(alias: `-AutoClose`)* | Exits immediately when finished without waiting for Enter |
 | `qpatch` | `-NoElevate` | Runs without requesting Administrator privileges (skips Windows Update) |
-| `qpatch` | `-Version` | Prints the installed QuietPatch version (`QuietPatch v1.1.1`) and exits |
+| `qpatch` | `-Version` | Prints the installed QuietPatch version (`QuietPatch v1.2.0`) and exits |
 | `install.ps1` | `-SkipTask` | Installs files and updates `PATH` without prompting for the Scheduled Task |
 | `install.ps1` | `-NoPause` | Closes automatically after installation finishes |
 | `uninstall.ps1` | `-NoPause` | Closes automatically after uninstallation finishes |
@@ -180,7 +199,7 @@ Adobe
 | `SECURITY.md` | Security policy, threat model, release verification guide, and private vulnerability reporting |
 | `PSScriptAnalyzerSettings.psd1` | Microsoft PSScriptAnalyzer configuration used by CI |
 | `.github/workflows/` | SHA-pinned `security-ci.yml`, `scorecard.yml`, and `release.yml` pipelines |
-| `VERSION` / `CHANGELOG.md` | Current release number (`1.1.1`) and Keep a Changelog history |
+| `VERSION` / `CHANGELOG.md` | Current release number (`1.2.0`) and Keep a Changelog history |
 
 - **OS:** Windows 10 or Windows 11
 - **Shell:** Windows PowerShell 5.1+ (built into Windows)
@@ -212,13 +231,13 @@ Full threat model, architecture details, and vulnerability reporting instruction
 1. **Verify SLSA build provenance (GitHub CLI):**
 
 ```powershell
-gh attestation verify QuietPatch-v1.1.1.zip --repo farshad-sadri/QuietPatch
+gh attestation verify QuietPatch-Windows-Universal-v1.2.0.zip --repo farshad-sadri/QuietPatch
 ```
 
 2. **Verify SHA-256 checksums against `SHA256SUMS.txt`:**
 
 ```powershell
-Get-FileHash .\QuietPatch-v1.1.1.zip -Algorithm SHA256
+Get-FileHash .\QuietPatch-Windows-Universal-v1.2.0.zip -Algorithm SHA256
 Get-FileHash .\*.ps1, .\*.cmd -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
@@ -254,4 +273,4 @@ QuietPatch follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATC
 
 ## 📄 License
 
-Released under the [MIT License](LICENSE).
+Released under the **[MIT + No Capture License (MITNC-1.1)](LICENSE)** (`LicenseRef-MITNC-1.1`, [the-shop/mitnc](https://github.com/the-shop/mitnc)) — a source-available license permitting free use, modification, distribution, and commercial use for everyone except Excluded Parties.

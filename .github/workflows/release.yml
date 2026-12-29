@@ -97,8 +97,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $tag = $env:RELEASE_TAG
-          $stageDir = Join-Path -Path 'dist' -ChildPath "QuietPatch-$tag"
-          $zipPath = Join-Path -Path 'dist' -ChildPath "QuietPatch-$tag.zip"
+          $stageDir = Join-Path -Path 'dist' -ChildPath "QuietPatch-Windows-Universal-$tag"
+          $zipPath = Join-Path -Path 'dist' -ChildPath "QuietPatch-Windows-Universal-$tag.zip"
           $sumsPath = Join-Path -Path 'dist' -ChildPath 'SHA256SUMS.txt'
 
           if (Test-Path -LiteralPath 'dist') {
@@ -115,11 +115,7 @@ jobs:
             'uninstall.ps1',
             'exclusions.txt',
             'VERSION',
-            'LICENSE',
-            'README.md',
-            'README.fa.md',
-            'CHANGELOG.md',
-            'SECURITY.md'
+            'LICENSE'
           )
 
           foreach ($file in $releaseFiles) {
@@ -152,7 +148,7 @@ jobs:
         uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3.0.0
         with:
           subject-path: |
-            dist/QuietPatch-*.zip
+            dist/QuietPatch-Windows-Universal-*.zip
             dist/SHA256SUMS.txt
 
       - name: Optional VirusTotal scan
@@ -198,7 +194,14 @@ jobs:
             '',
             'Built automatically from public source code by GitHub Actions after passing PSScriptAnalyzer, zero-binary, forbidden-pattern, AST syntax, and version consistency checks.',
             '',
-            "### Verify this release",
+            '> **Package:** `' + $zipName + '` (Windows 10/11 Universal — runtime scripts only).',
+            '',
+            '### One-line verified install (PowerShell)',
+            '```powershell',
+            "[Net.ServicePointManager]::SecurityProtocol=3072; `$r=Invoke-RestMethod 'https://api.github.com/repos/$env:REPO/releases/latest'; `$a=`$r.assets|Where-Object{`$_.name -like 'QuietPatch-Windows-Universal-*.zip'}|Select-Object -First 1; `$s=`$r.assets|Where-Object{`$_.name -eq 'SHA256SUMS.txt'}|Select-Object -First 1; `$d=Join-Path `$env:TEMP 'QuietPatch-Install'; Remove-Item `$d -Recurse -Force -EA 0; New-Item `$d -ItemType Directory -Force|Out-Null; `$z=Join-Path `$d `$a.name; Invoke-WebRequest `$a.browser_download_url -OutFile `$z; if(`$s){`$sf=Join-Path `$d 'SHA256SUMS.txt'; Invoke-WebRequest `$s.browser_download_url -OutFile `$sf; `$h=(Get-FileHash `$z -Algorithm SHA256).Hash.ToLower(); if(-not ((Get-Content `$sf) -match `"^`$h\s+`")){throw 'SHA-256 mismatch!'}}; Expand-Archive `$z `$d -Force; & (Join-Path `$d 'install.ps1')",
+            '```',
+            '',
+            '### Verify this release',
             '',
             '1. **Verify SLSA build provenance (GitHub CLI):**',
             '```powershell',

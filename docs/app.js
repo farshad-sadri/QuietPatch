@@ -8,11 +8,11 @@
   /* ------------------------------------------------------------------------
      HERO VIDEO CONFIGURATION
      When your intro video is ready, update ONE of the options below:
-       - Local MP4/WebM file:
+       - Local MP4/WebM file (autoplays muted & looped with controls):
            type: 'mp4', mp4Src: './assets/demo.mp4', posterSrc: './assets/cover-dark.svg'
        - YouTube video (privacy-enhanced click-to-load, no cookies until click):
            type: 'youtube', youtubeId: 'YOUR_YOUTUBE_ID'
-     Leave type as 'placeholder' to keep the interactive terminal preview.
+     Leave type as 'placeholder' for the autoplay interactive terminal preview.
      ------------------------------------------------------------------------ */
   const VIDEO_CONFIG = {
     type: 'placeholder',
@@ -26,10 +26,17 @@
   const TRANSLATIONS = I18N.TRANSLATIONS;
   const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const REPO = 'farshad-sadri/QuietPatch';
+  const THEME_MODES = ['system', 'light', 'dark'];
 
   let currentLang = 'en';
+  let currentThemeMode = 'system';
+  let latestTag = 'v1.2.0';
+  let latestZipName = 'QuietPatch-Windows-Universal-' + latestTag + '.zip';
+
   let previewTimers = [];
-  let latestTag = 'v1.1.0';
+  let previewVisible = true;
+  let previewRunning = false;
+  let previewStartedOnce = false;
 
   function t(key) {
     const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en || {};
@@ -46,7 +53,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     SVG Helper (safe DOM creation, no innerHTML with dynamic data)
+     Safe SVG Helper
      ------------------------------------------------------------------------ */
   function createGlobeIcon() {
     const ns = 'http://www.w3.org/2000/svg';
@@ -77,7 +84,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Language Switcher (shows ONLY non-current language(s), never current)
+     Language Switcher (shows ONLY non-current language + smooth transition)
      ------------------------------------------------------------------------ */
   function renderLangSwitcher(containerId) {
     const container = document.getElementById(containerId);
@@ -104,13 +111,12 @@
       btn.appendChild(label);
 
       btn.addEventListener('click', function () {
-        setLanguage(target.code, true);
+        switchLanguageWithTransition(target.code);
       });
       container.appendChild(btn);
       return;
     }
 
-    // Automatically turns into an accessible dropdown when 3+ languages are registered
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'lang-btn';
@@ -133,7 +139,7 @@
       item.addEventListener('click', function () {
         menu.hidden = true;
         trigger.setAttribute('aria-expanded', 'false');
-        setLanguage(target.code, true);
+        switchLanguageWithTransition(target.code);
       });
       menu.appendChild(item);
     });
@@ -156,33 +162,39 @@
     container.appendChild(menu);
   }
 
-  function applyVersionText() {
-    const eyebrow = document.getElementById('hero-eyebrow-text');
-    if (eyebrow) {
-      eyebrow.textContent = t('hero_eyebrow').replace('v1.1.0', latestTag);
-    }
-    const status = document.getElementById('dl-win-status');
-    if (status) {
-      status.textContent = t('dl_win_status').replace('v1.1.0', latestTag);
-    }
+  function applyVerificationCommands() {
     const shaCmd = document.getElementById('cmd-sha');
     if (shaCmd) {
       shaCmd.textContent =
-        'Get-FileHash .\\QuietPatch-' + latestTag + '.zip -Algorithm SHA256\n' +
+        'Get-FileHash .\\' + latestZipName + ' -Algorithm SHA256\n' +
         'Get-FileHash .\\*.ps1, .\\*.cmd -Algorithm SHA256\n' +
         'Get-Content .\\SHA256SUMS.txt';
     }
     const slsaCmd = document.getElementById('cmd-slsa');
     if (slsaCmd) {
-      slsaCmd.textContent = 'gh attestation verify QuietPatch-' + latestTag + '.zip --repo ' + REPO;
+      slsaCmd.textContent = 'gh attestation verify ' + latestZipName + ' --repo ' + REPO;
     }
   }
 
-  function setLanguage(langCode, persist) {
+  function updateThemeButtonLabels() {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    const labelKey =
+      currentThemeMode === 'dark'
+        ? 'theme_mode_dark'
+        : currentThemeMode === 'light'
+          ? 'theme_mode_light'
+          : 'theme_mode_system';
+    const label = t(labelKey);
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+  }
+
+  function applyLanguage(langCode, persist) {
     const exists = LANGUAGES.find(function (l) {
       return l.code === langCode;
     });
-    const next = exists ? exists : LANGUAGES[0];
+    const next = exists || LANGUAGES[0];
     if (!next) return;
 
     currentLang = next.code;
@@ -205,7 +217,9 @@
 
     renderLangSwitcher('lang-switcher');
     renderLangSwitcher('mobile-lang-switcher');
-    applyVersionText();
+    updateThemeButtonLabels();
+    applyVerificationCommands();
+    updateScrollProgress();
 
     if (persist) {
       try {
@@ -227,6 +241,33 @@
     }
   }
 
+  function switchLanguageWithTransition(targetCode) {
+    if (targetCode === currentLang) return;
+
+    if (REDUCED_MOTION) {
+      applyLanguage(targetCode, true);
+      return;
+    }
+
+    // Modern View Transition API for smooth crossfade + blur
+    if (typeof document.startViewTransition === 'function') {
+      document.startViewTransition(function () {
+        applyLanguage(targetCode, true);
+      });
+      return;
+    }
+
+    // Graceful CSS blur/fade fallback
+    const root = document.documentElement;
+    root.classList.add('is-lang-transitioning');
+    setTimeout(function () {
+      applyLanguage(targetCode, true);
+      requestAnimationFrame(function () {
+        root.classList.remove('is-lang-transitioning');
+      });
+    }, 170);
+  }
+
   function detectInitialLanguage() {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -241,62 +282,91 @@
   }
 
   /* ------------------------------------------------------------------------
-     Theme Toggle (defaults to signature warm cream light theme)
+     3-State Theme Toggle: System (default) -> Light -> Dark -> System
      ------------------------------------------------------------------------ */
   function setupThemeToggle() {
     const btn = document.getElementById('theme-toggle');
-    if (!btn) return;
+    const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
-    function syncThemeMeta(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+    function resolveTheme(mode) {
+      if (mode === 'system') {
+        return media && media.matches ? 'dark' : 'light';
+      }
+      return mode;
+    }
+
+    function applyThemeMode(mode, persist) {
+      currentThemeMode = THEME_MODES.indexOf(mode) !== -1 ? mode : 'system';
+      const resolved = resolveTheme(currentThemeMode);
+
+      document.documentElement.setAttribute('data-theme-mode', currentThemeMode);
+      document.documentElement.setAttribute('data-theme', resolved);
+
       const themeMeta = document.querySelector('meta[name="theme-color"]');
       if (themeMeta) {
-        themeMeta.setAttribute('content', theme === 'dark' ? '#1e1e1d' : '#f8f5ee');
+        themeMeta.setAttribute('content', resolved === 'dark' ? '#1e1e1d' : '#f8f5ee');
+      }
+
+      updateThemeButtonLabels();
+
+      if (persist) {
+        try {
+          localStorage.setItem('qp-theme', currentThemeMode);
+        } catch (e) {
+          // Ignore storage errors
+        }
       }
     }
 
-    let initial = 'light';
+    let initial = 'system';
     try {
       const saved = localStorage.getItem('qp-theme');
-      if (saved === 'dark' || saved === 'light') {
+      if (saved === 'light' || saved === 'dark' || saved === 'system') {
         initial = saved;
       }
     } catch (e) {
       // Ignore storage errors
     }
-    syncThemeMeta(initial);
+    applyThemeMode(initial, false);
 
-    btn.addEventListener('click', function () {
-      const current = document.documentElement.getAttribute('data-theme') || 'light';
-      const next = current === 'dark' ? 'light' : 'dark';
-      syncThemeMeta(next);
-      try {
-        localStorage.setItem('qp-theme', next);
-      } catch (e) {
-        // Ignore storage errors
+    if (media) {
+      const onSystemChange = function () {
+        if (currentThemeMode === 'system') {
+          applyThemeMode('system', false);
+        }
+      };
+      if (typeof media.addEventListener === 'function') {
+        media.addEventListener('change', onSystemChange);
+      } else if (typeof media.addListener === 'function') {
+        media.addListener(onSystemChange);
       }
+    }
+
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      const idx = THEME_MODES.indexOf(currentThemeMode);
+      const next = THEME_MODES[(idx + 1) % THEME_MODES.length];
+      applyThemeMode(next, true);
+      announce(t(next === 'dark' ? 'theme_mode_dark' : next === 'light' ? 'theme_mode_light' : 'theme_mode_system'));
     });
   }
 
   /* ------------------------------------------------------------------------
-     Hero Video Slot (MP4 / Privacy-Enhanced YouTube / Interactive Preview)
+     Hero Video Slot (Autoplay Looping Preview / MP4 / Click-to-Load YouTube)
      ------------------------------------------------------------------------ */
   function clearPreviewTimers() {
     previewTimers.forEach(function (id) {
       clearTimeout(id);
     });
     previewTimers = [];
+    previewRunning = false;
   }
 
-  function runPreviewAnimation() {
-    const overlay = document.getElementById('video-overlay');
+  function setCompletedPreviewState() {
+    const typed = document.getElementById('preview-typed-cmd');
+    const meter = document.getElementById('preview-meter-fill');
+    const summary = document.getElementById('preview-summary');
     const rows = Array.prototype.slice.call(document.querySelectorAll('[data-preview-row]'));
-    if (!rows.length) return;
-
-    clearPreviewTimers();
-    if (overlay) overlay.classList.add('is-hidden');
-
     const doneKeys = [
       'video_row_1_done',
       'video_row_2_done',
@@ -305,17 +375,48 @@
       'video_row_5_done'
     ];
 
+    if (typed) typed.textContent = 'qpatch';
+    if (meter) meter.style.transform = 'scaleX(1)';
+    if (summary) summary.classList.remove('is-pending');
+
+    rows.forEach(function (row, idx) {
+      row.classList.remove('is-running');
+      row.classList.add('is-done');
+      const icon = row.querySelector('.preview-row__icon');
+      const status = row.querySelector('.preview-row__status');
+      if (icon) icon.textContent = '✓';
+      if (status) status.textContent = t(doneKeys[idx]);
+    });
+  }
+
+  function runPreviewCycle() {
+    const typed = document.getElementById('preview-typed-cmd');
+    const meter = document.getElementById('preview-meter-fill');
+    const summary = document.getElementById('preview-summary');
+    const rows = Array.prototype.slice.call(document.querySelectorAll('[data-preview-row]'));
+    if (!rows.length) return;
+
+    clearPreviewTimers();
+
     if (REDUCED_MOTION) {
-      rows.forEach(function (row, idx) {
-        row.classList.remove('is-running');
-        row.classList.add('is-done');
-        const icon = row.querySelector('.preview-row__icon');
-        const status = row.querySelector('.preview-row__status');
-        if (icon) icon.textContent = '✓';
-        if (status) status.textContent = t(doneKeys[idx]);
-      });
+      setCompletedPreviewState();
       return;
     }
+
+    previewRunning = true;
+    const cmdText = 'qpatch';
+    const doneKeys = [
+      'video_row_1_done',
+      'video_row_2_done',
+      'video_row_3_done',
+      'video_row_4_done',
+      'video_row_5_done'
+    ];
+
+    // Reset stage
+    if (typed) typed.textContent = '';
+    if (meter) meter.style.transform = 'scaleX(0)';
+    if (summary) summary.classList.add('is-pending');
 
     rows.forEach(function (row) {
       row.classList.remove('is-running', 'is-done');
@@ -325,9 +426,22 @@
       if (status) status.textContent = t('video_status_ready');
     });
 
+    // Type "qpatch"
+    for (let i = 1; i <= cmdText.length; i += 1) {
+      (function (len) {
+        previewTimers.push(
+          setTimeout(function () {
+            if (typed) typed.textContent = cmdText.slice(0, len);
+          }, 120 + len * 95)
+        );
+      })(i);
+    }
+
+    // Step through each update row
+    const baseDelay = 120 + cmdText.length * 95 + 280;
     rows.forEach(function (row, idx) {
-      const startDelay = 250 + idx * 780;
-      const doneDelay = startDelay + 520;
+      const startDelay = baseDelay + idx * 760;
+      const doneDelay = startDelay + 500;
 
       previewTimers.push(
         setTimeout(function () {
@@ -336,6 +450,9 @@
           const status = row.querySelector('.preview-row__status');
           if (icon) icon.textContent = '›';
           if (status) status.textContent = t('video_status_running');
+          if (meter) {
+            meter.style.transform = 'scaleX(' + ((idx + 0.5) / rows.length).toFixed(3) + ')';
+          }
         }, startDelay)
       );
 
@@ -347,38 +464,56 @@
           const status = row.querySelector('.preview-row__status');
           if (icon) icon.textContent = '✓';
           if (status) status.textContent = t(doneKeys[idx]);
+          if (meter) {
+            meter.style.transform = 'scaleX(' + ((idx + 1) / rows.length).toFixed(3) + ')';
+          }
+          if (idx === rows.length - 1 && summary) {
+            summary.classList.remove('is-pending');
+          }
         }, doneDelay)
       );
     });
+
+    // Schedule gentle loop after holding the completed state
+    const totalDuration = baseDelay + rows.length * 760 + 3600;
+    previewTimers.push(
+      setTimeout(function () {
+        previewRunning = false;
+        if (!document.hidden && previewVisible) {
+          runPreviewCycle();
+        }
+      }, totalDuration)
+    );
   }
 
   function setupVideoSlot() {
     const slot = document.getElementById('hero-video-slot');
-    const footer = document.getElementById('video-card-footer');
+    const overlay = document.getElementById('video-overlay');
+    const replayBtn = document.getElementById('preview-replay-btn');
     if (!slot) return;
 
-    // 1. Local MP4 / WebM video mode
+    // 1. Local MP4 / WebM mode (autoplay muted loop)
     if (VIDEO_CONFIG.type === 'mp4' && VIDEO_CONFIG.mp4Src) {
       slot.textContent = '';
       const video = document.createElement('video');
       video.src = VIDEO_CONFIG.mp4Src;
       video.controls = true;
+      video.autoplay = true;
+      video.muted = true;
+      video.loop = true;
       video.playsInline = true;
       video.preload = 'metadata';
       if (VIDEO_CONFIG.posterSrc) video.poster = VIDEO_CONFIG.posterSrc;
       slot.appendChild(video);
-      if (footer) {
-        const replay = document.getElementById('preview-replay-btn');
-        if (replay) replay.hidden = true;
-      }
+      if (replayBtn) replayBtn.hidden = true;
       return;
     }
 
     // 2. YouTube click-to-load privacy-enhanced mode
     if (VIDEO_CONFIG.type === 'youtube' && VIDEO_CONFIG.youtubeId) {
+      if (overlay) overlay.hidden = false;
+      if (replayBtn) replayBtn.hidden = true;
       const playBtn = document.getElementById('preview-play-btn');
-      const replay = document.getElementById('preview-replay-btn');
-      if (replay) replay.hidden = true;
       if (playBtn) {
         playBtn.addEventListener('click', function () {
           slot.textContent = '';
@@ -393,11 +528,44 @@
       return;
     }
 
-    // 3. Default interactive terminal walkthrough preview
-    const playBtn = document.getElementById('preview-play-btn');
-    const replayBtn = document.getElementById('preview-replay-btn');
-    if (playBtn) playBtn.addEventListener('click', runPreviewAnimation);
-    if (replayBtn) replayBtn.addEventListener('click', runPreviewAnimation);
+    // 3. Default autoplay looping interactive terminal preview
+    if (overlay) overlay.hidden = true;
+    if (replayBtn) {
+      replayBtn.addEventListener('click', function () {
+        runPreviewCycle();
+      });
+    }
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            previewVisible = entry.isIntersecting;
+            if (previewVisible && !document.hidden) {
+              if (!previewStartedOnce || !previewRunning) {
+                previewStartedOnce = true;
+                runPreviewCycle();
+              }
+            } else if (!previewVisible) {
+              clearPreviewTimers();
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+      observer.observe(slot);
+    } else {
+      previewStartedOnce = true;
+      runPreviewCycle();
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        clearPreviewTimers();
+      } else if (previewVisible && !previewRunning) {
+        runPreviewCycle();
+      }
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -456,43 +624,50 @@
   }
 
   /* ------------------------------------------------------------------------
-     Security Verification Tabs (Keyboard + RTL-aware)
+     Accessible Tablists (shared by Security Verification & Multi-OS Pipeline)
      ------------------------------------------------------------------------ */
-  function setupVerifyTabs() {
-    const tabs = Array.prototype.slice.call(document.querySelectorAll('.verify-tab'));
-    const panels = Array.prototype.slice.call(document.querySelectorAll('.verify-panel'));
-    if (!tabs.length) return;
+  function setupTablists() {
+    document.querySelectorAll('[data-tablist]').forEach(function (tablist) {
+      const tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+      if (!tabs.length) return;
 
-    function activateTab(tab, moveFocus) {
-      tabs.forEach(function (item) {
-        const selected = item === tab;
-        item.setAttribute('aria-selected', selected ? 'true' : 'false');
-        item.setAttribute('tabindex', selected ? '0' : '-1');
-      });
-      const panelId = tab.getAttribute('aria-controls');
-      panels.forEach(function (panel) {
-        panel.hidden = panel.id !== panelId;
-      });
-      if (moveFocus) tab.focus();
-    }
+      const panels = tabs
+        .map(function (tab) {
+          return document.getElementById(tab.getAttribute('aria-controls'));
+        })
+        .filter(Boolean);
 
-    tabs.forEach(function (tab, index) {
-      tab.addEventListener('click', function () {
-        activateTab(tab, false);
-      });
-      tab.addEventListener('keydown', function (e) {
-        const isRtl = document.documentElement.dir === 'rtl';
-        let nextIndex = -1;
-        if (e.key === 'ArrowRight') nextIndex = isRtl ? index - 1 : index + 1;
-        if (e.key === 'ArrowLeft') nextIndex = isRtl ? index + 1 : index - 1;
-        if (e.key === 'Home') nextIndex = 0;
-        if (e.key === 'End') nextIndex = tabs.length - 1;
+      function activate(tab, moveFocus) {
+        tabs.forEach(function (item) {
+          const selected = item === tab;
+          item.setAttribute('aria-selected', selected ? 'true' : 'false');
+          item.setAttribute('tabindex', selected ? '0' : '-1');
+        });
+        const panelId = tab.getAttribute('aria-controls');
+        panels.forEach(function (panel) {
+          panel.hidden = panel.id !== panelId;
+        });
+        if (moveFocus) tab.focus();
+      }
 
-        if (nextIndex !== -1) {
-          e.preventDefault();
-          const wrapped = (nextIndex + tabs.length) % tabs.length;
-          activateTab(tabs[wrapped], true);
-        }
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () {
+          activate(tab, false);
+        });
+        tab.addEventListener('keydown', function (e) {
+          const isRtl = document.documentElement.dir === 'rtl';
+          let nextIndex = -1;
+          if (e.key === 'ArrowRight') nextIndex = isRtl ? index - 1 : index + 1;
+          if (e.key === 'ArrowLeft') nextIndex = isRtl ? index + 1 : index - 1;
+          if (e.key === 'Home') nextIndex = 0;
+          if (e.key === 'End') nextIndex = tabs.length - 1;
+
+          if (nextIndex !== -1) {
+            e.preventDefault();
+            const wrapped = (nextIndex + tabs.length) % tabs.length;
+            activate(tabs[wrapped], true);
+          }
+        });
       });
     });
   }
@@ -535,10 +710,49 @@
   }
 
   /* ------------------------------------------------------------------------
-     Active Navigation Highlight & Subtle Scroll Reveal
+     Magic UI Interactions: Scroll Progress, Spotlight & BlurFade
      ------------------------------------------------------------------------ */
+  let scrollTicking = false;
+
+  function updateScrollProgress() {
+    const bar = document.getElementById('scroll-progress');
+    if (!bar) return;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, window.scrollY / max));
+    bar.style.setProperty('--scroll-progress', ratio.toFixed(4));
+  }
+
+  function setupScrollProgress() {
+    updateScrollProgress();
+    window.addEventListener(
+      'scroll',
+      function () {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(function () {
+            updateScrollProgress();
+            scrollTicking = false;
+          });
+        }
+      },
+      { passive: true }
+    );
+    window.addEventListener('resize', updateScrollProgress, { passive: true });
+  }
+
+  function setupMagicSpotlight() {
+    if (REDUCED_MOTION) return;
+    document.querySelectorAll('.magic-spotlight').forEach(function (el) {
+      el.addEventListener('pointermove', function (e) {
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (e.clientX - rect.left).toFixed(1) + 'px');
+        el.style.setProperty('--my', (e.clientY - rect.top).toFixed(1) + 'px');
+      });
+    });
+  }
+
   function setupScrollEffects() {
-    const revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    const revealEls = Array.prototype.slice.call(document.querySelectorAll('.blur-fade'));
     if (!REDUCED_MOTION && 'IntersectionObserver' in window) {
       document.documentElement.classList.add('js-reveal');
       const revealObserver = new IntersectionObserver(
@@ -550,7 +764,7 @@
             }
           });
         },
-        { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+        { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
       );
       revealEls.forEach(function (el) {
         revealObserver.observe(el);
@@ -561,7 +775,6 @@
       });
     }
 
-    // Active section highlight in desktop navbar
     const navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
     const sections = navLinks
       .map(function (link) {
@@ -604,7 +817,6 @@
       .then(function (data) {
         if (!data || !data.tag_name) return;
         latestTag = data.tag_name;
-        applyVersionText();
 
         const assets = Array.isArray(data.assets) ? data.assets : [];
         const zipAsset = assets.find(function (a) {
@@ -614,17 +826,20 @@
           return a && typeof a.name === 'string' && a.name.toUpperCase() === 'SHA256SUMS.TXT';
         });
 
+        latestZipName = (zipAsset && zipAsset.name) ? zipAsset.name : ('QuietPatch-Windows-Universal-' + latestTag + '.zip');
+        applyVerificationCommands();
+
         const releaseBtn = document.getElementById('dl-release-btn');
         if (releaseBtn && zipAsset && typeof zipAsset.browser_download_url === 'string') {
           releaseBtn.href = zipAsset.browser_download_url;
         }
-        const sumsBtn = document.getElementById('dl-sums-btn');
-        if (sumsBtn && sumsAsset && typeof sumsAsset.browser_download_url === 'string') {
-          sumsBtn.href = sumsAsset.browser_download_url;
+        const sumsLink = document.getElementById('dl-sums-link');
+        if (sumsLink && sumsAsset && typeof sumsAsset.browser_download_url === 'string') {
+          sumsLink.href = sumsAsset.browser_download_url;
         }
       })
       .catch(function () {
-        // Offline or rate-limited: keep static v1.1.0 & /releases/latest links
+        // Offline or rate-limited: keep static /releases/latest links
       });
   }
 
@@ -633,12 +848,14 @@
      ------------------------------------------------------------------------ */
   function init() {
     currentLang = detectInitialLanguage();
-    setLanguage(currentLang, false);
     setupThemeToggle();
+    applyLanguage(currentLang, false);
     setupVideoSlot();
     setupCopyButtons();
-    setupVerifyTabs();
+    setupTablists();
     setupMobileNav();
+    setupScrollProgress();
+    setupMagicSpotlight();
     setupScrollEffects();
     enhanceLatestRelease();
   }
