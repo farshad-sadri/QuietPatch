@@ -161,9 +161,9 @@ window.QUIETPATCH_I18N = {
       sec_t2_title: 'Alias Verification & SID/ACL Enforcement',
       sec_t2_desc: 'winget.exe is verified as a genuine 0-byte MSIX App Execution Alias (ReparsePoint, empty LinkType) or resolved from %ProgramFiles%\\WindowsApps. Before running choco.exe elevated, QuietPatch validates C:\\ProgramData\\chocolatey ACLs against trusted SIDs (SYSTEM, Administrators, TrustedInstaller)',
       sec_t3_title: 'Hardened Wrappers & Privilege Separation',
-      sec_t3_desc: 'All .cmd wrappers invoke %SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe explicitly. User-writable tools (Scoop, VS Code extensions, user python/npm) run before UAC elevation and are blocked while elevated. Reopened GUI apps launch via %SystemRoot%\\explorer.exe as non-elevated user',
+      sec_t3_desc: 'All .cmd wrappers invoke %SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe explicitly, scripts resolve native 64-bit Program Files (ProgramW6432), and the Scheduled Task plus unblocked self-elevations use -ExecutionPolicy RemoteSigned. User-writable tools (Scoop, VS Code extensions, user python/npm) run before UAC elevation and are blocked while elevated. Reopened GUI apps launch via %SystemRoot%\\explorer.exe as non-elevated user',
       sec_t4_title: 'Zero-Binary CI & Supply-Chain Provenance',
-      sec_t4_desc: 'Every push runs SHA-pinned GitHub Actions with Microsoft PSScriptAnalyzer, zero-binary enforcement, forbidden-pattern scanning (no URLs, Base64, Invoke-Expression, or web downloaders), AST syntax validation, OpenSSF Scorecard, and GitHub Artifact Attestations (SLSA Build Provenance)',
+      sec_t4_desc: 'Every push runs SHA-pinned GitHub Actions with Microsoft PSScriptAnalyzer, zero-binary enforcement, forbidden-pattern scanning (no URLs, Base64, Invoke-Expression, or web downloaders), AST syntax validation, OpenSSF Scorecard, VirusTotal release scanning, and GitHub Artifact Attestations (SLSA Build Provenance)',
 
       verify_title: 'Verify It Yourself Before Installing',
       verify_tab_audit: '1-Line Source Audit',
@@ -455,9 +455,9 @@ window.QUIETPATCH_I18N = {
       sec_t2_title: 'اعتبارسنجی Alias و بررسی SID/ACL',
       sec_t2_desc: 'فایل winget.exe به‌عنوان یک MSIX App Execution Alias واقعی (۰ بایت، ReparsePoint با LinkType خالی) یا از %ProgramFiles%\\WindowsApps تأیید می‌شود و پیش از اجرای ادمین choco.exe، ACL پوشه C:\\ProgramData\\chocolatey فقط با SIDهای معتبر سیستمی بررسی می‌شود',
       sec_t3_title: 'رپرهای سخت‌سازی‌شده و تفکیک دسترسی',
-      sec_t3_desc: 'تمام فایل‌های .cmd مسیر صریح %SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe را اجرا می‌کنند. ابزارهای کاربری (Scoop، افزونه‌های VS Code، python/npm کاربری) پیش از Elevation اجرا می‌شوند و در حالت ادمین اجازه اجرا ندارند. برنامه‌های بسته‌شده از طریق %SystemRoot%\\explorer.exe با سطح کاربر عادی باز می‌شوند',
+      sec_t3_desc: 'تمام فایل‌های .cmd مسیر صریح %SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe را اجرا می‌کنند، اسکریپت‌ها مسیر اصلی ۶۴ بیتی Program Files (ProgramW6432) را می‌خوانند و تسک زمان‌بندی‌شده و ارتقای دسترسی فایل‌های آزادشده با -ExecutionPolicy RemoteSigned اجرا می‌شوند. ابزارهای کاربری (Scoop، افزونه‌های VS Code، python/npm کاربری) پیش از Elevation اجرا می‌شوند و در حالت ادمین اجازه اجرا ندارند. برنامه‌های بسته‌شده از طریق %SystemRoot%\\explorer.exe با سطح کاربر عادی باز می‌شوند',
       sec_t4_title: 'CI بدون باینری و زنجیره تأمین قابل اثبات',
-      sec_t4_desc: 'هر push توسط GitHub Actions با اکشن‌های SHA-pinned بررسی می‌شود: Microsoft PSScriptAnalyzer، چک صفر باینری، اسکن الگوهای ممنوع (بدون URL، Base64، Invoke-Expression یا دانلودر وب)، اعتبارسنجی AST، امتیازدهی OpenSSF Scorecard و امضای SLSA Build Provenance',
+      sec_t4_desc: 'هر push توسط GitHub Actions با اکشن‌های SHA-pinned بررسی می‌شود: Microsoft PSScriptAnalyzer، چک صفر باینری، اسکن الگوهای ممنوع (بدون URL، Base64، Invoke-Expression یا دانلودر وب)، اعتبارسنجی AST، امتیازدهی OpenSSF Scorecard، اسکن VirusTotal بسته‌های انتشار و امضای SLSA Build Provenance',
 
       verify_title: 'پیش از نصب، خودتان همه‌چیز را بررسی کنید',
       verify_tab_audit: 'ممیزی یک‌خطی کد',

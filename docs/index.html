@@ -507,7 +507,7 @@
             </span>
             <div>
               <h3 data-i18n="mini_4_title">Free Forever</h3>
-              <p data-i18n="mini_4_desc">MIT-licensed open source — no ads, no accounts, no telemetry</p>
+              <p data-i18n="mini_4_desc">MITNC-1.1 source-available — no ads, no accounts, no telemetry</p>
             </div>
           </div>
         </div>
@@ -559,7 +559,7 @@
             <div class="download-meta">
               <span data-i18n="dl_meta_size">Tiny plain-text scripts</span>
               <span aria-hidden="true">·</span>
-              <span data-i18n="dl_meta_license">MIT License</span>
+              <span data-i18n="dl_meta_license">MITNC-1.1 License</span>
               <span aria-hidden="true">·</span>
               <span data-i18n="dl_meta_deps">Zero dependencies</span>
             </div>
@@ -604,6 +604,37 @@
                 <div class="cmd-box">
                   <code>schtasks /run /tn "QuietPatch"</code>
                   <button type="button" class="copy-btn" data-copy='schtasks /run /tn "QuietPatch"'>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span data-i18n="copy_label">Copy</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="qs-oneline">
+              <div class="qs-oneline__head">
+                <h4 class="qs-oneline__title" data-i18n="qs_oneline_title">Or install in one line (PowerShell / CMD)</h4>
+                <div class="verify-tabs" role="tablist" data-tablist="oneline" aria-label="One-line installer shell">
+                  <button type="button" class="verify-tab" role="tab" id="tab-oneline-ps" aria-controls="panel-oneline-ps" aria-selected="true">PowerShell</button>
+                  <button type="button" class="verify-tab" role="tab" id="tab-oneline-cmd" aria-controls="panel-oneline-cmd" aria-selected="false" tabindex="-1">CMD</button>
+                </div>
+              </div>
+              <p class="qs-oneline__desc" data-i18n="qs_oneline_desc">Downloads the latest official release ZIP, verifies its SHA-256 against SHA256SUMS.txt, and runs install.ps1</p>
+
+              <div role="tabpanel" id="panel-oneline-ps" aria-labelledby="tab-oneline-ps">
+                <div class="cmd-box">
+                  <code id="cmd-oneline-ps">[Net.ServicePointManager]::SecurityProtocol=3072; $r=Invoke-RestMethod 'https://api.github.com/repos/farshad-sadri/QuietPatch/releases/latest'; $a=$r.assets|Where-Object{$_.name -like 'QuietPatch-Windows-Universal-*.zip'}|Select-Object -First 1; $s=$r.assets|Where-Object{$_.name -eq 'SHA256SUMS.txt'}|Select-Object -First 1; $d=Join-Path $env:TEMP 'QuietPatch-Install'; Remove-Item $d -Recurse -Force -EA 0; New-Item $d -ItemType Directory -Force|Out-Null; $z=Join-Path $d $a.name; Invoke-WebRequest $a.browser_download_url -OutFile $z; if($s){$sf=Join-Path $d 'SHA256SUMS.txt'; Invoke-WebRequest $s.browser_download_url -OutFile $sf; $h=(Get-FileHash $z -Algorithm SHA256).Hash.ToLower(); if(-not ((Get-Content $sf) -match "^$h\s+")){throw 'SHA-256 mismatch!'}}; Expand-Archive $z $d -Force; &amp; (Join-Path $d 'install.ps1')</code>
+                  <button type="button" class="copy-btn" data-copy-target="cmd-oneline-ps">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span data-i18n="copy_label">Copy</span>
+                  </button>
+                </div>
+              </div>
+
+              <div role="tabpanel" id="panel-oneline-cmd" aria-labelledby="tab-oneline-cmd" hidden>
+                <div class="cmd-box">
+                  <code id="cmd-oneline-cmd">powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol=3072; $r=Invoke-RestMethod 'https://api.github.com/repos/farshad-sadri/QuietPatch/releases/latest'; $a=$r.assets|Where-Object{$_.name -like 'QuietPatch-Windows-Universal-*.zip'}|Select-Object -First 1; $s=$r.assets|Where-Object{$_.name -eq 'SHA256SUMS.txt'}|Select-Object -First 1; $d=Join-Path $env:TEMP 'QuietPatch-Install'; Remove-Item $d -Recurse -Force -EA 0; New-Item $d -ItemType Directory -Force|Out-Null; $z=Join-Path $d $a.name; Invoke-WebRequest $a.browser_download_url -OutFile $z; if($s){$sf=Join-Path $d 'SHA256SUMS.txt'; Invoke-WebRequest $s.browser_download_url -OutFile $sf; $h=(Get-FileHash $z -Algorithm SHA256).Hash.ToLower(); if(-not ((Get-Content $sf) -match ('^'+$h+'\s+'))){throw 'SHA-256 mismatch!'}}; Expand-Archive $z $d -Force; &amp; (Join-Path $d 'install.ps1')"</code>
+                  <button type="button" class="copy-btn" data-copy-target="cmd-oneline-cmd">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     <span data-i18n="copy_label">Copy</span>
                   </button>
@@ -746,12 +777,12 @@
 
             <div class="sec-tech-item">
               <h4 data-i18n="sec_t3_title">Hardened Wrappers &amp; Privilege Separation</h4>
-              <p data-i18n="sec_t3_desc">All .cmd wrappers invoke %SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe explicitly. User-writable tools (Scoop, VS Code extensions, user python/npm) run before UAC elevation and are blocked while elevated. Reopened GUI apps launch via %SystemRoot%\explorer.exe as non-elevated user</p>
+              <p data-i18n="sec_t3_desc">All .cmd wrappers invoke %SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe explicitly, scripts resolve native 64-bit Program Files (ProgramW6432), and the Scheduled Task plus unblocked self-elevations use -ExecutionPolicy RemoteSigned. User-writable tools (Scoop, VS Code extensions, user python/npm) run before UAC elevation and are blocked while elevated. Reopened GUI apps launch via %SystemRoot%\explorer.exe as non-elevated user</p>
             </div>
 
             <div class="sec-tech-item">
               <h4 data-i18n="sec_t4_title">Zero-Binary CI &amp; Supply-Chain Provenance</h4>
-              <p data-i18n="sec_t4_desc">Every push runs SHA-pinned GitHub Actions with Microsoft PSScriptAnalyzer, zero-binary enforcement, forbidden-pattern scanning (no URLs, Base64, Invoke-Expression, or web downloaders), AST syntax validation, OpenSSF Scorecard, and GitHub Artifact Attestations (SLSA Build Provenance)</p>
+              <p data-i18n="sec_t4_desc">Every push runs SHA-pinned GitHub Actions with Microsoft PSScriptAnalyzer, zero-binary enforcement, forbidden-pattern scanning (no URLs, Base64, Invoke-Expression, or web downloaders), AST syntax validation, OpenSSF Scorecard, VirusTotal release scanning, and GitHub Artifact Attestations (SLSA Build Provenance)</p>
             </div>
           </div>
 
@@ -1041,7 +1072,7 @@ Get-Content .\SHA256SUMS.txt</code>
                 </div>
                 <div class="req-item">
                   <span data-i18n="req_lic_label">License</span>
-                  <strong data-i18n="req_lic_val">MIT Open Source</strong>
+                  <strong data-i18n="req_lic_val">MITNC-1.1 (Source-Available)</strong>
                 </div>
               </div>
               <p data-i18n="acc_req_note">
@@ -1240,7 +1271,7 @@ Get-Content .\SHA256SUMS.txt</code>
           <li class="roadmap-item roadmap-item--current magic-spotlight">
             <span class="roadmap-node roadmap-node--current" aria-hidden="true"></span>
             <div class="roadmap-item__meta">
-              <span class="roadmap-ver">v1.2.0</span>
+              <span class="roadmap-ver">v1.2.x</span>
               <span class="status-badge status-badge--current" data-i18n="status_current">Current</span>
             </div>
             <div>
@@ -1330,7 +1361,7 @@ Get-Content .\SHA256SUMS.txt</code>
 
       <div class="footer__bottom">
         <span>
-          <span data-i18n="footer_copy_prefix">QuietPatch · </span><a class="footer__license-link" href="https://github.com/farshad-sadri/QuietPatch/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer_copy_license_link">Open-source under MIT License</a><span data-i18n="footer_copy_suffix"> · Built cleanly with zero bloat</span>
+          <span data-i18n="footer_copy_prefix">QuietPatch · </span><a class="footer__license-link" href="https://github.com/farshad-sadri/QuietPatch/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer_copy_license_link">Source-available under MITNC-1.1</a><span data-i18n="footer_copy_suffix"> · Built cleanly with zero bloat</span>
         </span>
         <span data-i18n="footer_note">Hosted on GitHub · No cookies, no trackers</span>
       </div>
