@@ -447,7 +447,7 @@ Get-ChildItem -LiteralPath $logDir -Filter '*.log' |
     Select-Object -Skip 40 |
     Remove-Item -Force -ErrorAction SilentlyContinue
 
-function Write-Log {
+function Write-QuietPatchLog {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
@@ -501,7 +501,7 @@ function Restore-ClosedApp {
 
     $explorerPath = Resolve-SafeSystemTool -RelativePath 'explorer.exe'
     if (-not $explorerPath) {
-        Write-Log -Message 'Could not locate Windows explorer.exe to reopen closed apps.' -Color 'Yellow'
+        Write-QuietPatchLog -Message 'Could not locate Windows explorer.exe to reopen closed apps.' -Color 'Yellow'
         return @()
     }
 
@@ -541,7 +541,7 @@ function Restore-ClosedApp {
                 $reopened += $app.Name
             }
         } catch {
-            Write-Log -Message "Could not reopen $($app.Name): $($_.Exception.Message)" -Color 'Yellow'
+            Write-QuietPatchLog -Message "Could not reopen $($app.Name): $($_.Exception.Message)" -Color 'Yellow'
         }
     }
     return $reopened
@@ -677,9 +677,9 @@ function Write-StepHeader {
     $script:currentStep++
     $pct = [int](($script:currentStep - 1) / $script:totalSteps * 100)
     Write-SafeProgress -Id 1 -Activity "QuietPatch v$script:QuietPatchVersion - System & Security Update" -Status "Step $script:currentStep of $script:totalSteps`: $Name" -PercentComplete $pct
-    Write-Log -Message "`n============================================================" -Color 'DarkGray'
-    Write-Log -Message ">>> [$script:currentStep/$script:totalSteps] $Name" -Color 'Cyan'
-    Write-Log -Message '============================================================' -Color 'DarkGray'
+    Write-QuietPatchLog -Message "`n============================================================" -Color 'DarkGray'
+    Write-QuietPatchLog -Message ">>> [$script:currentStep/$script:totalSteps] $Name" -Color 'Cyan'
+    Write-QuietPatchLog -Message '============================================================' -Color 'DarkGray'
 }
 
 function Add-StepResult {
@@ -701,16 +701,16 @@ function Add-StepResult {
         Duration = '{0:N1}s' -f $Stopwatch.Elapsed.TotalSeconds
         Notes    = if ($Notes.Length -gt 80) { $Notes.Substring(0, 77) + '...' } else { $Notes }
     })
-    Write-Log -Message "[$Name] $Status - $Notes" -Color 'Gray'
+    Write-QuietPatchLog -Message "[$Name] $Status - $Notes" -Color 'Gray'
 }
 
-Write-Log -Message "=== QuietPatch v$script:QuietPatchVersion ===" -Color 'Cyan'
+Write-QuietPatchLog -Message "=== QuietPatch v$script:QuietPatchVersion ===" -Color 'Cyan'
 
 # Snapshot running GUI apps before any updates run
 $runningAppsBefore = Get-RunningGuiApp
 if ($runningAppsBefore.Count -gt 0) {
     $appNames = ($runningAppsBefore | ForEach-Object { $_.Name }) -join ', '
-    Write-Log -Message ("Tracking {0} open app(s) to reopen if closed during updates: {1}" -f $runningAppsBefore.Count, $appNames) -Color 'DarkCyan'
+    Write-QuietPatchLog -Message ("Tracking {0} open app(s) to reopen if closed during updates: {1}" -f $runningAppsBefore.Count, $appNames) -Color 'DarkCyan'
 }
 
 # 1. Microsoft Defender Signatures
@@ -726,10 +726,10 @@ try {
         try { $afterSig = (Get-MpComputerStatus -ErrorAction SilentlyContinue).AntivirusSignatureVersion } catch { $null = $_ }
 
         if ($beforeSig -and $afterSig -and $beforeSig -ne $afterSig) {
-            Write-Log -Message "  [UPDATED] Defender Signatures: $beforeSig -> $afterSig" -Color 'Green'
+            Write-QuietPatchLog -Message "  [UPDATED] Defender Signatures: $beforeSig -> $afterSig" -Color 'Green'
             Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes "Updated: $beforeSig -> $afterSig"
         } elseif ($afterSig) {
-            Write-Log -Message "  Already up to date (Signature version: $afterSig)" -Color 'Gray'
+            Write-QuietPatchLog -Message "  Already up to date (Signature version: $afterSig)" -Color 'Gray'
             Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes "Already up to date ($afterSig)"
         } else {
             Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes 'Signatures checked/updated'
@@ -750,10 +750,10 @@ try {
     if (-not $wingetPath) {
         Add-StepResult -Name $stepName -Status 'Skipped' -Stopwatch $sw -Notes 'Verified winget binary not found'
     } else {
-        Write-Log -Message 'Refreshing WinGet sources...' -Color 'Gray'
+        Write-QuietPatchLog -Message 'Refreshing WinGet sources...' -Color 'Gray'
         & $wingetPath source update --disable-interactivity
 
-        Write-Log -Message 'Checking pending upgrades & applying exclusions...' -Color 'Gray'
+        Write-QuietPatchLog -Message 'Checking pending upgrades & applying exclusions...' -Color 'Gray'
         $upgradeItems = @(Get-WingetUpgradeItem -WingetPath $wingetPath -IncludeUnknownFlag:$IncludeUnknown)
         $excludedBefore = @($upgradeItems | Where-Object { $_.Excluded })
         $allowedBefore = @($upgradeItems | Where-Object { -not $_.Excluded })
@@ -761,7 +761,7 @@ try {
         $unpinnedExcluded = @()
         $excludedCount = $excludedBefore.Count
         foreach ($item in $excludedBefore) {
-            Write-Log -Message "  [EXCLUDED] $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'Yellow'
+            Write-QuietPatchLog -Message "  [EXCLUDED] $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'Yellow'
             & $wingetPath pin add --id $item.Id --blocking --accept-source-agreements --disable-interactivity 2>$null | Out-Null
             if ($LASTEXITCODE -ne 0) {
                 $unpinnedExcluded += $item.Id
@@ -773,18 +773,18 @@ try {
         $notUpdatedCount = 0
 
         if ($allowedBefore.Count -eq 0) {
-            Write-Log -Message '  All WinGet apps are already up to date.' -Color 'Gray'
+            Write-QuietPatchLog -Message '  All WinGet apps are already up to date.' -Color 'Gray'
         } else {
-            Write-Log -Message "Found $($allowedBefore.Count) pending WinGet upgrade(s):" -Color 'White'
+            Write-QuietPatchLog -Message "Found $($allowedBefore.Count) pending WinGet upgrade(s):" -Color 'White'
             foreach ($item in $allowedBefore) {
-                Write-Log -Message "  [PENDING] $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'White'
+                Write-QuietPatchLog -Message "  [PENDING] $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'White'
             }
 
             if ($unpinnedExcluded.Count -gt 0) {
                 # Safety fallback: upgrade non-excluded items one by one if pinning failed
-                Write-Log -Message "Upgrading $($allowedBefore.Count) allowed package(s) individually (fallback filter active)..." -Color 'Gray'
+                Write-QuietPatchLog -Message "Upgrading $($allowedBefore.Count) allowed package(s) individually (fallback filter active)..." -Color 'Gray'
                 foreach ($item in $allowedBefore) {
-                    Write-Log -Message "Upgrading $($item.Name) [$($item.Id)]..." -Color 'White'
+                    Write-QuietPatchLog -Message "Upgrading $($item.Name) [$($item.Id)]..." -Color 'White'
                     & $wingetPath upgrade --id $item.Id --exact --silent --accept-package-agreements --accept-source-agreements --disable-interactivity --log $wingetLogFile
                 }
             } else {
@@ -811,10 +811,10 @@ try {
                 $key = $item.Id.ToLowerInvariant()
                 if (-not $afterIds.ContainsKey($key)) {
                     $updatedCount++
-                    Write-Log -Message "  [UPDATED] $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'Green'
+                    Write-QuietPatchLog -Message "  [UPDATED] $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'Green'
                 } else {
                     $notUpdatedCount++
-                    Write-Log -Message "  [NOT UPDATED] $($item.Name) [$($item.Id)]: $($item.Version) (Available: $($item.Available))" -Color 'Yellow'
+                    Write-QuietPatchLog -Message "  [NOT UPDATED] $($item.Name) [$($item.Id)]: $($item.Version) (Available: $($item.Available))" -Color 'Yellow'
                 }
             }
         }
@@ -824,7 +824,7 @@ try {
         $msExcluded = @($msItems | Where-Object { $_.Excluded })
         $msUnpinned = @()
         foreach ($item in $msExcluded) {
-            Write-Log -Message "  [EXCLUDED] (msstore) $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'Yellow'
+            Write-QuietPatchLog -Message "  [EXCLUDED] (msstore) $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'Yellow'
             & $wingetPath pin add --id $item.Id --blocking --accept-source-agreements --disable-interactivity 2>$null | Out-Null
             if ($LASTEXITCODE -ne 0) { $msUnpinned += $item.Id }
         }
@@ -832,11 +832,11 @@ try {
         $msUpdatedCount = 0
         $msNotUpdatedCount = 0
         if ($msAllowed.Count -eq 0) {
-            Write-Log -Message '  Microsoft Store (winget msstore): already up to date.' -Color 'Gray'
+            Write-QuietPatchLog -Message '  Microsoft Store (winget msstore): already up to date.' -Color 'Gray'
         } else {
-            Write-Log -Message "Updating $($msAllowed.Count) Microsoft Store package(s) via winget msstore..." -Color 'Gray'
+            Write-QuietPatchLog -Message "Updating $($msAllowed.Count) Microsoft Store package(s) via winget msstore..." -Color 'Gray'
             foreach ($item in $msAllowed) {
-                Write-Log -Message "  [PENDING] (msstore) $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'White'
+                Write-QuietPatchLog -Message "  [PENDING] (msstore) $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'White'
             }
             if ($msUnpinned.Count -gt 0) {
                 foreach ($item in $msAllowed) {
@@ -852,10 +852,10 @@ try {
                 $key = $item.Id.ToLowerInvariant()
                 if (-not $msAfterIds.ContainsKey($key)) {
                     $msUpdatedCount++
-                    Write-Log -Message "  [UPDATED] (msstore) $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'Green'
+                    Write-QuietPatchLog -Message "  [UPDATED] (msstore) $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'Green'
                 } else {
                     $msNotUpdatedCount++
-                    Write-Log -Message "  [NOT UPDATED] (msstore) $($item.Name) [$($item.Id)]: $($item.Version) (Available: $($item.Available))" -Color 'Yellow'
+                    Write-QuietPatchLog -Message "  [NOT UPDATED] (msstore) $($item.Name) [$($item.Id)]: $($item.Version) (Available: $($item.Available))" -Color 'Yellow'
                 }
             }
         }
@@ -932,7 +932,7 @@ try {
 
     if (-not $chocoPath) {
         if ($chocoBlocked) {
-            Write-Log -Message "  [SKIPPED - Security] Chocolatey at '$chocoBlocked' is writable by non-admin users and will not be executed as Administrator." -Color 'Yellow'
+            Write-QuietPatchLog -Message "  [SKIPPED - Security] Chocolatey at '$chocoBlocked' is writable by non-admin users and will not be executed as Administrator." -Color 'Yellow'
             Add-StepResult -Name $stepName -Status 'Skipped' -Stopwatch $sw -Notes 'Blocked user-writable choco.exe while elevated'
         } else {
             Add-StepResult -Name $stepName -Status 'Skipped' -Stopwatch $sw -Notes 'choco not installed'
@@ -958,25 +958,25 @@ try {
                 if ($pkg.Id -match '^[A-Za-z0-9._-]+$') {
                     & $chocoPath pin add -n="$($pkg.Id)" 2>$null | Out-Null
                 }
-                Write-Log -Message "  [EXCLUDED] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)" -Color 'Yellow'
+                Write-QuietPatchLog -Message "  [EXCLUDED] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)" -Color 'Yellow'
             } elseif ($pkg.Pinned) {
-                Write-Log -Message "  [PINNED] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)" -Color 'Yellow'
+                Write-QuietPatchLog -Message "  [PINNED] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)" -Color 'Yellow'
             } else {
                 $eligibleBefore += $pkg
             }
         }
 
         if ($eligibleBefore.Count -eq 0) {
-            Write-Log -Message '  All Chocolatey packages are already up to date.' -Color 'Gray'
+            Write-QuietPatchLog -Message '  All Chocolatey packages are already up to date.' -Color 'Gray'
             $exclText = if ($chocoExcept.Count -gt 0) { " (excluded: $($chocoExcept.Count))" } else { '' }
             Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes "Already up to date$exclText"
         } else {
             foreach ($pkg in $eligibleBefore) {
-                Write-Log -Message "  [PENDING] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)" -Color 'White'
+                Write-QuietPatchLog -Message "  [PENDING] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)" -Color 'White'
             }
             if ($chocoExcept.Count -gt 0) {
                 $exceptArg = "--except=$($chocoExcept -join ',')"
-                Write-Log -Message "Excluding Chocolatey packages: $($chocoExcept -join ', ')" -Color 'Yellow'
+                Write-QuietPatchLog -Message "Excluding Chocolatey packages: $($chocoExcept -join ', ')" -Color 'Yellow'
                 & $chocoPath upgrade all -y $exceptArg
             } else {
                 & $chocoPath upgrade all -y
@@ -991,9 +991,9 @@ try {
             foreach ($pkg in $eligibleBefore) {
                 if ($chocoOutdatedAfter -notcontains $pkg.Id.ToLowerInvariant()) {
                     $chocoUpdated++
-                    Write-Log -Message "  [UPDATED] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)" -Color 'Green'
+                    Write-QuietPatchLog -Message "  [UPDATED] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)" -Color 'Green'
                 } else {
-                    Write-Log -Message "  [NOT UPDATED] $($pkg.Id): $($pkg.Current) (Available: $($pkg.Available))" -Color 'Yellow'
+                    Write-QuietPatchLog -Message "  [NOT UPDATED] $($pkg.Id): $($pkg.Current) (Available: $($pkg.Available))" -Color 'Yellow'
                 }
             }
             Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes "Updated $chocoUpdated/$($eligibleBefore.Count) (exit code: $chocoExit)"
@@ -1032,10 +1032,10 @@ try {
             $wslAfter = & $getWslVer
 
             if ($wslBefore -and $wslAfter -and $wslBefore -ne $wslAfter) {
-                Write-Log -Message "  [UPDATED] WSL: $wslBefore -> $wslAfter" -Color 'Green'
+                Write-QuietPatchLog -Message "  [UPDATED] WSL: $wslBefore -> $wslAfter" -Color 'Green'
                 Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes "Updated: $wslAfter"
             } elseif ($wslAfter) {
-                Write-Log -Message "  Already up to date ($wslAfter)" -Color 'Gray'
+                Write-QuietPatchLog -Message "  Already up to date ($wslAfter)" -Color 'Gray'
                 Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes "Already up to date ($wslAfter)"
             } else {
                 Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes 'WSL checked/updated'
@@ -1058,7 +1058,7 @@ try {
     if (Test-Path -LiteralPath $userToolLog -PathType Leaf) {
         $utLines = @(Get-Content -LiteralPath $userToolLog -ErrorAction SilentlyContinue)
         $userHandledText = $utLines -join "`n"
-        foreach ($ul in $utLines) { Write-Log -Message $ul -Color 'Gray' }
+        foreach ($ul in $utLines) { Write-QuietPatchLog -Message $ul -Color 'Gray' }
         $utSummary = @($utLines | Where-Object { $_ -notmatch '^\s+\[UPDATED\]' })
         if ($utSummary.Count -gt 0) { $notes += ($utSummary -join ', ') }
         Remove-Item -LiteralPath $userToolLog -Force -ErrorAction SilentlyContinue
@@ -1074,16 +1074,16 @@ try {
         if ($pipAfter -match 'pip\s+([^\s]+)') { $pipAfter = $matches[1] } else { $pipAfter = '' }
 
         if ($pipBefore -and $pipAfter -and $pipBefore -ne $pipAfter) {
-            Write-Log -Message "  [UPDATED] pip: $pipBefore -> $pipAfter" -Color 'Green'
+            Write-QuietPatchLog -Message "  [UPDATED] pip: $pipBefore -> $pipAfter" -Color 'Green'
             $notes += "pip: $pipBefore -> $pipAfter"
         } elseif ($pipAfter) {
-            Write-Log -Message "  pip: Already up to date ($pipAfter)" -Color 'Gray'
+            Write-QuietPatchLog -Message "  pip: Already up to date ($pipAfter)" -Color 'Gray'
             $notes += "pip: up to date ($pipAfter)"
         } else {
             $notes += 'pip checked'
         }
     } elseif ($pyInfo.BlockedPath -and ($userHandledText -notmatch 'pip \(user\)')) {
-        Write-Log -Message "  [SKIPPED - Security] python at '$($pyInfo.BlockedPath)' is in a user-writable path and will not be executed as Administrator." -Color 'Yellow'
+        Write-QuietPatchLog -Message "  [SKIPPED - Security] python at '$($pyInfo.BlockedPath)' is in a user-writable path and will not be executed as Administrator." -Color 'Yellow'
     }
 
     # npm global packages
@@ -1091,17 +1091,17 @@ try {
     if ($npmInfo.Path) {
         $npmOutdatedBefore = @(& $npmInfo.Path outdated -g --parseable 2>$null)
         if ($npmOutdatedBefore.Count -eq 0) {
-            Write-Log -Message '  npm global packages: Already up to date' -Color 'Gray'
+            Write-QuietPatchLog -Message '  npm global packages: Already up to date' -Color 'Gray'
             $notes += 'npm: up to date'
         } else {
             & $npmInfo.Path update -g 2>$null
             $npmOutdatedAfter = @(& $npmInfo.Path outdated -g --parseable 2>$null)
             $npmDiff = $npmOutdatedBefore.Count - $npmOutdatedAfter.Count
-            Write-Log -Message "  [UPDATED] npm global packages: $npmDiff/$($npmOutdatedBefore.Count) updated" -Color 'Green'
+            Write-QuietPatchLog -Message "  [UPDATED] npm global packages: $npmDiff/$($npmOutdatedBefore.Count) updated" -Color 'Green'
             $notes += "npm: $npmDiff/$($npmOutdatedBefore.Count) updated"
         }
     } elseif ($npmInfo.BlockedPath -and ($userHandledText -notmatch 'npm \(user\)')) {
-        Write-Log -Message "  [SKIPPED - Security] npm at '$($npmInfo.BlockedPath)' is in a user-writable path and will not be executed as Administrator." -Color 'Yellow'
+        Write-QuietPatchLog -Message "  [SKIPPED - Security] npm at '$($npmInfo.BlockedPath)' is in a user-writable path and will not be executed as Administrator." -Color 'Yellow'
     }
 
     # .NET global tools
@@ -1112,15 +1112,15 @@ try {
             $dtOut = @(& $dotnetInfo.Path tool update --all --global 2>$null)
             $dtUpdated = @($dtOut | Where-Object { $_ -match 'was successfully updated' })
             if ($dtUpdated.Count -gt 0) {
-                foreach ($dl in $dtUpdated) { Write-Log -Message "  [UPDATED] $dl" -Color 'Green' }
+                foreach ($dl in $dtUpdated) { Write-QuietPatchLog -Message "  [UPDATED] $dl" -Color 'Green' }
                 $notes += "dotnet tools: $($dtUpdated.Count) updated"
             } else {
-                Write-Log -Message '  dotnet global tools: Already up to date' -Color 'Gray'
+                Write-QuietPatchLog -Message '  dotnet global tools: Already up to date' -Color 'Gray'
                 $notes += 'dotnet tools: up to date'
             }
         }
     } elseif ($dotnetInfo.BlockedPath) {
-        Write-Log -Message "  [SKIPPED - Security] dotnet at '$($dotnetInfo.BlockedPath)' is in a user-writable path and will not be executed as Administrator." -Color 'Yellow'
+        Write-QuietPatchLog -Message "  [SKIPPED - Security] dotnet at '$($dotnetInfo.BlockedPath)' is in a user-writable path and will not be executed as Administrator." -Color 'Yellow'
     }
 
     # VS Code extensions (only if not already handled in user-space)
@@ -1140,17 +1140,17 @@ try {
             foreach ($k in $extAfter.Keys) {
                 if ($extBefore.ContainsKey($k) -and $extBefore[$k] -ne $extAfter[$k]) {
                     $vsUpdated++
-                    Write-Log -Message "  [UPDATED] VS Code ext $k`: $($extBefore[$k]) -> $($extAfter[$k])" -Color 'Green'
+                    Write-QuietPatchLog -Message "  [UPDATED] VS Code ext $k`: $($extBefore[$k]) -> $($extAfter[$k])" -Color 'Green'
                 }
             }
             if ($vsUpdated -eq 0) {
-                Write-Log -Message "  VS Code extensions: Already up to date ($($extAfter.Count) installed)" -Color 'Gray'
+                Write-QuietPatchLog -Message "  VS Code extensions: Already up to date ($($extAfter.Count) installed)" -Color 'Gray'
                 $notes += "vscode: up to date ($($extAfter.Count))"
             } else {
                 $notes += "vscode: $vsUpdated updated"
             }
         } elseif ($codeInfo.BlockedPath -and ($userHandledText -notmatch 'VS Code extensions')) {
-            Write-Log -Message "  [SKIPPED - Security] code at '$($codeInfo.BlockedPath)' is in a user-writable path and will not be executed as Administrator." -Color 'Yellow'
+            Write-QuietPatchLog -Message "  [SKIPPED - Security] code at '$($codeInfo.BlockedPath)' is in a user-writable path and will not be executed as Administrator." -Color 'Yellow'
         }
     }
 
@@ -1171,7 +1171,7 @@ if (-not $SkipWindowsUpdate) {
         } else {
             $session = New-Object -ComObject 'Microsoft.Update.Session'
             $searcher = $session.CreateUpdateSearcher()
-            Write-Log -Message 'Searching for Windows updates...' -Color 'Gray'
+            Write-QuietPatchLog -Message 'Searching for Windows updates...' -Color 'Gray'
             Write-SafeProgress -Id 2 -ParentId 1 -Activity 'Windows Update' -Status 'Searching for updates...' -PercentComplete 10
             $searchResult = $searcher.Search("IsInstalled=0 and Type='Software' and IsHidden=0")
 
@@ -1180,7 +1180,7 @@ if (-not $SkipWindowsUpdate) {
                 Write-SafeProgress -Id 2 -ParentId 1 -Activity 'Windows Update' -Completed
                 Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes 'Windows is already up to date'
             } else {
-                Write-Log -Message "Found $count Windows update(s):" -Color 'Yellow'
+                Write-QuietPatchLog -Message "Found $count Windows update(s):" -Color 'Yellow'
                 $downloader = $session.CreateUpdateDownloader()
                 $installer = $session.CreateUpdateInstaller()
                 $installedCount = 0
@@ -1188,7 +1188,7 @@ if (-not $SkipWindowsUpdate) {
                 for ($i = 0; $i -lt $count; $i++) {
                     $u = $searchResult.Updates.Item($i)
                     $pct = [int](($i / $count) * 100)
-                    Write-Log -Message ('  [{0}/{1}] {2}' -f ($i + 1), $count, $u.Title) -Color 'White'
+                    Write-QuietPatchLog -Message ('  [{0}/{1}] {2}' -f ($i + 1), $count, $u.Title) -Color 'White'
 
                     if (-not $u.EulaAccepted) { $u.AcceptEula() }
 
@@ -1206,12 +1206,12 @@ if (-not $SkipWindowsUpdate) {
                         if ($instRes.RebootRequired) { $rebootRequired = $true }
                         if ($instRes.ResultCode -eq 2 -or $instRes.ResultCode -eq 3) {
                             $installedCount++
-                            Write-Log -Message "  [UPDATED] $($u.Title)" -Color 'Green'
+                            Write-QuietPatchLog -Message "  [UPDATED] $($u.Title)" -Color 'Green'
                         } else {
-                            Write-Log -Message "  [FAILED] $($u.Title) (ResultCode: $($instRes.ResultCode))" -Color 'Red'
+                            Write-QuietPatchLog -Message "  [FAILED] $($u.Title) (ResultCode: $($instRes.ResultCode))" -Color 'Red'
                         }
                     } else {
-                        Write-Log -Message "  [FAILED] $($u.Title) (download failed)" -Color 'Red'
+                        Write-QuietPatchLog -Message "  [FAILED] $($u.Title) (download failed)" -Color 'Red'
                     }
                 }
 
@@ -1245,15 +1245,15 @@ try {
 Write-SafeProgress -Id 1 -Activity "QuietPatch v$script:QuietPatchVersion - System & Security Update" -Completed
 $overallStopwatch.Stop()
 
-Write-Log -Message "`n==================== SUMMARY ====================" -Color 'Green'
+Write-QuietPatchLog -Message "`n==================== SUMMARY ====================" -Color 'Green'
 $summaryText = ($results | Format-Table -AutoSize | Out-String)
 Write-Host $summaryText
 Add-Content -LiteralPath $logFile -Value $summaryText -ErrorAction SilentlyContinue
-Write-Log -Message ('Total time: {0:N1}s' -f $overallStopwatch.Elapsed.TotalSeconds) -Color 'Cyan'
-Write-Log -Message "Log saved to: $logFile" -Color 'Gray'
+Write-QuietPatchLog -Message ('Total time: {0:N1}s' -f $overallStopwatch.Elapsed.TotalSeconds) -Color 'Cyan'
+Write-QuietPatchLog -Message "Log saved to: $logFile" -Color 'Gray'
 
 if ($rebootRequired) {
-    Write-Log -Message "`n[!] A REBOOT IS REQUIRED to finish installing Windows updates." -Color 'Yellow'
+    Write-QuietPatchLog -Message "`n[!] A REBOOT IS REQUIRED to finish installing Windows updates." -Color 'Yellow'
 }
 
 if (-not $NoPause) {
