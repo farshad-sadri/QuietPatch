@@ -25,7 +25,7 @@ QuietPatch is designed so that non-admin programs cannot tamper with elevated ex
 3. **WinGet App Execution Alias Validation:**
    - `qpatch.ps1` verifies that `%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe` is a genuine 0-byte Windows MSIX App Execution Alias (`ReparsePoint` attribute with empty `LinkType`), or falls back to `%ProgramFiles%\WindowsApps\Microsoft.DesktopAppInstaller_*\winget.exe`.
 4. **Privilege Separation & Admin-Only Path Enforcement:**
-   - User-space tools (`Scoop`, `VS Code` extensions, and user-writable `python` / `npm`) run **before** UAC elevation under your standard user account.
+   - User-space tools (`Scoop`, `VS Code` extensions, user-writable `Chocolatey` such as UniGetUI's bundled Chocolatey, and user-writable `python` / `npm`) run **before** UAC elevation under your standard user account.
    - While elevated to Administrator, `qpatch.ps1` refuses to execute `choco.exe`, `python.exe`, `npm`, `dotnet.exe`, or `code` from user-writable directories.
    - For `C:\ProgramData\chocolatey`, `qpatch.ps1` inspects the directory ACL using a locale-independent allowlist of trusted admin/system SIDs (`SYSTEM`, `BUILTIN\Administrators`, `NT SERVICE\TrustedInstaller`) and exact write/delete/ACL-change bitmasks, refusing to run `choco.exe` as Admin if any other identity holds write access.
    - Closed GUI apps are reopened via `%SystemRoot%\explorer.exe` so they resume in standard (non-elevated) user context.
@@ -85,7 +85,7 @@ QuietPatch release archives are clean (`0` vendor detections). Automated dynamic
 - **WMI / CIM calls:** Used for Microsoft Defender status/signature checks and triggering the native Microsoft Store background scan (`MDM_EnterpriseModernAppManagement_AppManagement01.UpdateScanMethod`).
 - **DNS lookup to `registry.npmjs.org`:** Triggered by `npm outdated -g --parseable` when checking global npm packages in user-space.
 - **`-ExecutionPolicy` flags:** `.cmd` wrappers use `-ExecutionPolicy Bypass` so manually downloaded ZIP archives (which carry a `Zone.Identifier` Mark-of-the-Web stream) can launch after Explorer extraction. Internal self-elevation and the Scheduled Task use `-ExecutionPolicy RemoteSigned` whenever no `Zone.Identifier` stream is present.
-- **Unsigned PowerShell scripts (SignPath.io onboarding in progress):** QuietPatch ships plain-text scripts prepared for free open-source Authenticode signing via **SignPath.io** / **SignPath Foundation** (see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)).
+- **Unsigned PowerShell scripts (ready for SignPath Foundation):** QuietPatch ships plain-text scripts with its **SignPath.io** / **SignPath Foundation** signing policy and CI pipeline already in place, pending SignPath Foundation's public-visibility and community-adoption criteria (see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)).
 
 ## Authenticode Code Signing (SignPath.io)
 
@@ -100,7 +100,7 @@ Get-AuthenticodeSignature .\install.ps1, .\qpatch.ps1, .\uninstall.ps1 |
     Format-Table Path, Status, @{ Name = 'Signer'; Expression = { $_.SignerCertificate.Subject } } -AutoSize
 ```
 
-Until SignPath Foundation onboarding is finalized, plain-text source review, PSScriptAnalyzer CI, OpenSSF Scorecard, `SHA256SUMS.txt`, and GitHub SLSA Artifact Attestations provide end-to-end integrity verification.
+SignPath Foundation issues free certificates once an open-source project demonstrates broader public visibility and community adoption (stars, discussions, and sustained usage). Until we reapply and activate SignPath Foundation signing, plain-text source review, PSScriptAnalyzer CI, OpenSSF Scorecard, `SHA256SUMS.txt`, and GitHub SLSA Artifact Attestations provide end-to-end integrity verification.
 
 ## Reporting a Vulnerability
 

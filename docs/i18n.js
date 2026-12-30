@@ -178,7 +178,7 @@ window.QUIETPATCH_I18N = {
 
       honest_title: 'An honest note about Windows code signing',
       honest_desc:
-        'QuietPatch’s SignPath.io Code Signing Policy and GitHub Actions signing pipeline are ready, with free open-source SignPath Foundation onboarding in progress — meanwhile, plain-text source, CI checks, OpenSSF Scorecard, SHA-256 checksums, and SLSA attestations let you verify every byte',
+        'QuietPatch’s MIT license, Code Signing Policy, and SignPath.io GitHub Actions signing pipeline are ready. Free SignPath Foundation certificates require broader public visibility and community adoption (stars, discussions, and sustained usage) before approval — if QuietPatch helps you, starring and sharing it helps unlock free Authenticode signing. Meanwhile, plain-text source, CI checks, OpenSSF Scorecard, SHA-256 checksums, and SLSA attestations let you verify every byte',
 
       sec_link_policy: 'Read our Security Guide',
       sec_link_signing: 'Read Code Signing Policy',
@@ -280,12 +280,15 @@ window.QUIETPATCH_I18N = {
       road_2_desc: 'Moved executables to C:\\Program Files\\QuietPatch, switched to Machine PATH, added privilege separation, alias and ACL verification, renamed CLI to qpatch, and enabled PSScriptAnalyzer CI, OpenSSF Scorecard, and SLSA attestations',
       road_3_title: 'Official Site, Verified Installers & Lean Releases',
       road_3_desc: 'Launched the bilingual landing page on GitHub Pages, added SHA-256 verified one-line PowerShell and CMD installers, and trimmed release archives to runtime files only (QuietPatch-Windows-Universal)',
-      road_4_title: 'Code Signing & Walkthrough Video',
-      road_4_desc: 'Applying for free open-source Authenticode signing via SignPath.io, recording the full intro walkthrough video, and refining update summary readability',
+      road_4_title: 'Walkthrough Video & Summary Polish',
+      road_4_desc: 'Recording the intro walkthrough video, refining update summary readability, and polishing day-to-day CLI ergonomics',
       road_5_title: 'QuietPatch for macOS',
       road_5_desc: 'Native Apple Silicon and Intel support covering softwareupdate, Homebrew, Mac App Store (mas), and common developer tools with the same plain-text philosophy',
       road_6_title: 'QuietPatch for Linux',
       road_6_desc: 'Support for Ubuntu, Debian, Fedora, and Arch via apt/dnf/pacman, Flatpak, Snap, fwupd firmware updates, and developer tools',
+      road_7_ver: 'Signing',
+      road_7_title: 'Windows Code Signing (SignPath.io)',
+      road_7_desc: 'The full infrastructure is already built and ready (MIT license, Code Signing Policy, Privacy Policy, and automated SignPath.io CI pipeline) — it will activate automatically as soon as community adoption grows and SignPath Foundation approves the free certificate',
 
       cta_title: 'Spend less time chasing updates',
       cta_desc: 'Download QuietPatch, check the source yourself in seconds, and let your computer stay quietly up to date',
@@ -473,7 +476,7 @@ window.QUIETPATCH_I18N = {
 
       honest_title: 'یک توضیح صادقانه درباره امضای دیجیتال ویندوز (Authenticode)',
       honest_desc:
-        'سیاست امضای دیجیتال SignPath.io و پایپ‌لاین امضای خودکار GitHub Actions برای QuietPatch آماده شده‌اند و فرآیند دریافت گواهی رایگان متن‌باز از SignPath Foundation در جریان است — تا آن زمان، سورس کاملاً خوانا، CI خودکار، OpenSSF Scorecard، هش SHA-256 و گواهی SLSA به شما اجازه می‌دهند تک‌تک بایت‌ها را راستی‌آزمایی کنید',
+        'مجوز MIT، سیاست امضای دیجیتال و پایپ‌لاین امضای خودکار SignPath.io برای QuietPatch آماده است. دریافت گواهی رایگان SignPath Foundation به رشد استقبال عمومی و شناخته‌شدگی پروژه در کامیونیتی (ستاره گیت‌هاب، بحث‌های عمومی و استفاده مستمر) وابسته است — اگر QuietPatch برایتان مفید است، ستاره دادن و معرفی آن مستقیماً به فعال شدن امضای دیجیتال رایگان کمک می‌کند. تا آن زمان، سورس کاملاً خوانا، CI خودکار، OpenSSF Scorecard، هش SHA-256 و گواهی SLSA به شما اجازه می‌دهند تک‌تک بایت‌ها را راستی‌آزمایی کنید',
 
       sec_link_policy: 'راهنمای کامل امنیت پروژه',
       sec_link_signing: 'سیاست امضای دیجیتال (SignPath)',
@@ -575,12 +578,15 @@ window.QUIETPATCH_I18N = {
       road_2_desc: 'انتقال اسکریپت‌ها به C:\\Program Files\\QuietPatch، استفاده از Machine PATH، تفکیک دسترسی، بررسی alias و ACL، تغییر نام دستور به qpatch، راه‌اندازی PSScriptAnalyzer CI، OpenSSF Scorecard و SLSA',
       road_3_title: 'سایت رسمی، نصب یک‌خطی تأییدشده و انتشار سبک',
       road_3_desc: 'راه‌اندازی لندینگ دوزبانه روی گیت‌هاب، افزودن دستورهای نصب یک‌خطی PowerShell و CMD با راستی‌آزمایی SHA-256 و سبک‌سازی بسته انتشار (QuietPatch-Windows-Universal) فقط با فایل‌های اجرایی',
-      road_4_title: 'امضای دیجیتال رایگان و ویدئوی معرفی',
-      road_4_desc: 'درخواست امضای رایگان متن‌باز Authenticode از SignPath.io، ضبط ویدئوی کامل معرفی و خواناتر کردن گزارش پایانی',
+      road_4_title: 'ویدئوی معرفی و بهبود گزارش پایانی',
+      road_4_desc: 'ضبط ویدئوی کامل معرفی، خواناتر کردن گزارش پایانی آپدیت‌ها و بهبود تجربه روزمره خط فرمان',
       road_5_title: 'نسخه مک‌اواس',
       road_5_desc: 'پشتیبانی از Apple Silicon و Intel برای softwareupdate، Homebrew، Mac App Store (mas) و ابزارهای توسعه با همان فلسفه متنی و شفاف',
       road_6_title: 'نسخه لینوکس',
       road_6_desc: 'پشتیبانی از Ubuntu، Debian، Fedora و Arch از طریق apt/dnf/pacman، Flatpak، Snap، fwupd و ابزارهای توسعه',
+      road_7_ver: 'امضای دیجیتال',
+      road_7_title: 'امضای دیجیتال ویندوز (SignPath.io)',
+      road_7_desc: 'زیرساخت کامل آن همین حالا فراهم شده است (مجوز MIT، سیاست امضای دیجیتال، سیاست حریم خصوصی و پایپ‌لاین خودکار SignPath.io) — هر زمان که استقبال کامیونیتی بیشتر شود و SignPath Foundation گواهی رایگان را تأیید کند، به‌صورت خودکار فعال خواهد شد',
 
       cta_title: 'وقت کمتری صرف دنبال کردن آپدیت‌ها کنید',
       cta_desc: 'QuietPatch را دانلود کنید، اگر دوست داشتید سورس را در چند ثانیه بررسی کنید و اجازه دهید سیستم‌تان با آرامش به‌روز بماند',

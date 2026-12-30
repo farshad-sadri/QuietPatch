@@ -2,7 +2,7 @@
 
 Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 
-> **Onboarding status:** This policy and the GitHub Actions signing pipeline (`.github/workflows/release.yml` and `.github/signpath/artifact-configuration.xml`) are prepared and activate automatically once SignPath Foundation onboarding is finalized. Releases published prior to activation remain verifiable via `SHA256SUMS.txt` and GitHub SLSA Artifact Attestations.
+> **Current status:** This policy and the automated GitHub Actions signing pipeline (`.github/workflows/release.yml` and `.github/signpath/artifact-configuration.xml`) are complete and ready. Free **SignPath Foundation** certificates require established public visibility and community adoption (GitHub stars, independent community discussions, and sustained usage) before approval — signing activates automatically as soon as QuietPatch meets those criteria and is approved on reapplication. Releases published beforehand remain verifiable byte-for-byte via plain-text inspection, `SHA256SUMS.txt`, and GitHub SLSA Artifact Attestations.
 
 ## Project & License Scope
 
