@@ -256,7 +256,7 @@ Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Inv
 .\qpatch.ps1 -NoElevate -SkipWindowsUpdate
 ```
 
-> **توضیح درباره گواهی امضای دیجیتال (Authenticode):** پروژه QuietPatch تحت مجوز تأییدشده OSI یعنی **MIT** منتشر می‌شود و [سیاست امضای دیجیتال](CODE_SIGNING_POLICY.md) و پایپ‌لاین امضای خودکار GitHub Actions آن برای **SignPath.io / SignPath Foundation** آماده شده و منتظر فعال‌سازی نهایی است. تا فعال‌سازی امضای دیجیتال، ترکیب سورس کاملاً خوانا، CI خودکار، OpenSSF Scorecard، فایل `SHA256SUMS.txt` و `SLSA Attestation` شفاف‌ترین روش راستی‌آزمایی است.
+> **توضیح درباره گواهی امضای دیجیتال (Authenticode):** پروژه QuietPatch تحت مجوز رسمی **MIT** منتشر می‌شود و [سیاست امضای دیجیتال](CODE_SIGNING_POLICY.md) و پایپ‌لاین امضای خودکار **SignPath.io** آن به‌طور کامل آماده شده است. صدور گواهی رایگان **SignPath Foundation** به رسیدن پروژه به سطح بالاتری از استقبال عمومی و شناخته‌شدگی در کامیونیتی (ستاره گیت‌هاب، بحث‌های عمومی و استفاده مستمر) وابسته است — بنابراین اگر QuietPatch برایتان مفید است، ستاره دادن و معرفی آن مستقیماً به دریافت گواهی امضای رایگان در درخواست بعدی کمک می‌کند. تا آن زمان، سورس کاملاً خوانا، CI خودکار، OpenSSF Scorecard، فایل `SHA256SUMS.txt` و `SLSA Attestation` امکان راستی‌آزمایی تک‌تک بایت‌ها را فراهم می‌کنند.
 
 ---
 

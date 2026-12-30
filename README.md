@@ -255,7 +255,7 @@ Select-String -Path *.ps1,*.cmd -Pattern 'http://|https://|Invoke-WebRequest|Inv
 .\qpatch.ps1 -NoElevate -SkipWindowsUpdate
 ```
 
-> **Note on Windows Authenticode code signing:** QuietPatch is licensed under the OSI-approved MIT License, and its [Code Signing Policy](CODE_SIGNING_POLICY.md) and GitHub Actions signing pipeline (via **SignPath.io** / **SignPath Foundation**) are prepared and awaiting final onboarding activation. Plain-text source inspection, PSScriptAnalyzer CI, OpenSSF Scorecard, `SHA256SUMS.txt`, and GitHub SLSA Attestations provide transparent end-to-end verification in the meantime.
+> **Note on Windows Authenticode code signing:** QuietPatch is MIT-licensed and its [Code Signing Policy](CODE_SIGNING_POLICY.md) and automated **SignPath.io** CI signing pipeline are already built and ready. Free **SignPath Foundation** certificates require broader public visibility and community adoption (stars, feedback, and community discussions) before approval — if you find QuietPatch useful, starring and sharing it directly helps unlock free Authenticode signing on our next application. Meanwhile, plain-text source inspection, PSScriptAnalyzer CI, OpenSSF Scorecard, `SHA256SUMS.txt`, and GitHub SLSA Attestations let you verify every byte.
 
 ---
 

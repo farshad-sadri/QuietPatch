@@ -230,7 +230,7 @@ jobs:
           } else {
             Write-Host 'SIGNPATH_API_TOKEN or SIGNPATH_ORGANIZATION_ID not configured; continuing with unsigned scripts.' -ForegroundColor Yellow
             'IS_SIGNED=false' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-            'SIGNING_NOTE=Authenticode code signing: pending SignPath.io onboarding (see CODE_SIGNING_POLICY.md).' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            'SIGNING_NOTE=Authenticode code signing: SignPath.io pipeline ready; pending SignPath Foundation community-visibility approval (see CODE_SIGNING_POLICY.md).' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           }
 
       - name: Build release archive and SHA256SUMS.txt

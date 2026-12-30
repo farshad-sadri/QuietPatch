@@ -313,6 +313,233 @@ $env:Path = ($machinePath, $userPath | Where-Object { $_ }) -join ';'
 
 $logDir = Join-Path -Path $userDataDir -ChildPath 'logs'
 $userToolLog = Join-Path -Path $logDir -ChildPath 'user-tools-pending.txt'
+$chocoUserLog = Join-Path -Path $logDir -ChildPath 'choco-user-pending.json'
+
+function Get-PipVersion {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$PythonPath
+    )
+
+    $raw = (& $PythonPath -m pip --version 2>$null)
+    if ($null -eq $raw) {
+        return ''
+    }
+
+    $text = (@($raw) -join ' ').Trim()
+    if ($text -match 'pip\s+([^\s]+)') {
+        return $Matches[1]
+    }
+    return ''
+}
+
+function Get-WingetExitReason {
+    [CmdletBinding()]
+    param(
+        [Nullable[int]]$ExitCode
+    )
+
+    if ($null -eq $ExitCode) {
+        return 'Unknown reason (no exit code recorded)'
+    }
+
+    $code = [int]$ExitCode
+    $unsigned = [BitConverter]::ToUInt32([BitConverter]::GetBytes($code), 0)
+    $hex = '0x{0:X8}' -f $unsigned
+
+    switch ($hex) {
+        '0x00000000' { return 'Installer exited 0, but installed version did not change (app may require manual update or report a different version)' }
+        '0x8A150010' { return "No applicable installer for this system ($hex)" }
+        '0x8A150011' { return "Installer hash mismatch ($hex)" }
+        '0x8A15002B' { return "No applicable upgrade found ($hex)" }
+        '0x8A15003A' { return "Blocked by Group Policy ($hex)" }
+        '0x8A15004F' { return "Available version is not newer than installed version ($hex)" }
+        '0x8A150056' { return "Installer prohibits running as Administrator ($hex)" }
+        '0x8A150061' { return "Another version is already installed ($hex)" }
+        '0x8A150076' { return "Interactive authentication required ($hex)" }
+        '0x8A15008E' { return "Different install technology - uninstall old version first, then install new version ($hex)" }
+        '0x8A150101' { return "Application is currently running - close it and retry ($hex)" }
+        '0x8A150102' { return "Another installation is already in progress ($hex)" }
+        '0x8A150103' { return "One or more files are currently in use ($hex)" }
+        '0x8A150107' { return "No network connectivity ($hex)" }
+        '0x8A150109' { return "Reboot required to finish installation ($hex)" }
+        '0x8A15010A' { return "Reboot required before installing ($hex)" }
+        '0x8A15010D' { return "Another version is already installed ($hex)" }
+        '0x8A150111' { return "Application is in use by another process ($hex)" }
+        default {
+            switch ($code) {
+                1603 { return 'MSI fatal error during installation (1603)' }
+                1618 { return 'Another MSI installation is already in progress (1618)' }
+                1641 { return 'Reboot required to complete installation (1641)' }
+                3010 { return 'Reboot required to complete installation (3010)' }
+                default { return "WinGet/installer exited with code $code ($hex)" }
+            }
+        }
+    }
+}
+
+function Resolve-ChocoPath {
+    [CmdletBinding()]
+    param(
+        [switch]$RequireProtected
+    )
+
+    $chocoPath = $null
+    $chocoBlocked = $null
+
+    $chocoInfo = Resolve-SafeCommand -Name 'choco' -RequireProtected:$RequireProtected
+    if ($chocoInfo.Path) {
+        $chocoPath = $chocoInfo.Path
+    } elseif ($chocoInfo.BlockedPath) {
+        $chocoBlocked = $chocoInfo.BlockedPath
+    }
+
+    if (-not $chocoPath -and $env:ProgramData) {
+        $stdChoco = Join-Path -Path $env:ProgramData -ChildPath 'chocolatey\bin\choco.exe'
+        if (Test-Path -LiteralPath $stdChoco -PathType Leaf) {
+            if (-not $RequireProtected -or (Test-IsProtectedPath -Path $stdChoco)) {
+                $chocoPath = $stdChoco
+            } else {
+                $chocoBlocked = $stdChoco
+            }
+        }
+    }
+
+    if (-not $chocoPath -and -not $chocoBlocked -and $env:LOCALAPPDATA) {
+        $userChoco = Join-Path -Path $env:LOCALAPPDATA -ChildPath 'UniGetUI\Chocolatey\bin\choco.exe'
+        if (Test-Path -LiteralPath $userChoco -PathType Leaf) {
+            if ($RequireProtected) {
+                $chocoBlocked = $userChoco
+            } else {
+                $chocoPath = $userChoco
+            }
+        }
+    }
+
+    return [PSCustomObject]@{
+        Path        = $chocoPath
+        BlockedPath = $chocoBlocked
+    }
+}
+
+function Invoke-ChocoUpdate {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$ChocoPath,
+        [switch]$UserSpace
+    )
+
+    $lines = New-Object -TypeName System.Collections.Generic.List[object]
+    $chocoOutdatedBefore = @(& $ChocoPath outdated -r 2>$null | Where-Object { $_ } | ForEach-Object {
+        $parts = $_ -split '\|'
+        if ($parts.Count -ge 4) {
+            [PSCustomObject]@{
+                Id        = $parts[0].Trim()
+                Current   = $parts[1].Trim()
+                Available = $parts[2].Trim()
+                Pinned    = ($parts[3].Trim() -eq 'true')
+            }
+        }
+    })
+
+    $chocoExcept = @()
+    $eligibleBefore = @()
+    foreach ($pkg in $chocoOutdatedBefore) {
+        if ($script:ExcludedRegex -and ($pkg.Id -match $script:ExcludedRegex)) {
+            $chocoExcept += $pkg.Id
+            if ($pkg.Id -match '^[A-Za-z0-9._-]+$') {
+                & $ChocoPath pin add -n="$($pkg.Id)" 2>$null | Out-Null
+            }
+            $lines.Add([PSCustomObject]@{
+                Message = "  [EXCLUDED] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)"
+                Color   = 'Yellow'
+            })
+        } elseif ($pkg.Pinned) {
+            $lines.Add([PSCustomObject]@{
+                Message = "  [PINNED] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)"
+                Color   = 'Yellow'
+            })
+        } else {
+            $eligibleBefore += $pkg
+        }
+    }
+
+    $modeSuffix = if ($UserSpace) { ' (user-space)' } else { '' }
+    if ($eligibleBefore.Count -eq 0) {
+        $lines.Add([PSCustomObject]@{
+            Message = '  All Chocolatey packages are already up to date.'
+            Color   = 'Gray'
+        })
+        $exclText = if ($chocoExcept.Count -gt 0) { " (excluded: $($chocoExcept.Count))" } else { '' }
+        return [PSCustomObject]@{
+            Status = 'OK'
+            Notes  = "Already up to date$modeSuffix$exclText"
+            Lines  = $lines.ToArray()
+        }
+    }
+
+    foreach ($pkg in $eligibleBefore) {
+        $lines.Add([PSCustomObject]@{
+            Message = "  [PENDING] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)"
+            Color   = 'White'
+        })
+    }
+
+    if ($chocoExcept.Count -gt 0) {
+        $exceptArg = "--except=$($chocoExcept -join ',')"
+        $lines.Add([PSCustomObject]@{
+            Message = "Excluding Chocolatey packages: $($chocoExcept -join ', ')"
+            Color   = 'Yellow'
+        })
+        & $ChocoPath upgrade all -y $exceptArg
+    } else {
+        & $ChocoPath upgrade all -y
+    }
+    $chocoExit = $LASTEXITCODE
+
+    $chocoOutdatedAfter = @(& $ChocoPath outdated -r 2>$null | Where-Object { $_ } | ForEach-Object {
+        $parts = $_ -split '\|'
+        if ($parts.Count -ge 4) { $parts[0].Trim().ToLowerInvariant() }
+    })
+
+    $chocoUpdated = 0
+    $chocoNotUpdated = 0
+    foreach ($pkg in $eligibleBefore) {
+        if ($chocoOutdatedAfter -notcontains $pkg.Id.ToLowerInvariant()) {
+            $chocoUpdated++
+            $lines.Add([PSCustomObject]@{
+                Message = "  [UPDATED] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)"
+                Color   = 'Green'
+            })
+        } else {
+            $chocoNotUpdated++
+            $reason = if ($UserSpace) {
+                'May require Administrator privileges (system-wide Chocolatey in C:\ProgramData\chocolatey is needed for elevated installs)'
+            } else {
+                "Upgrade failed (choco exit code: $chocoExit)"
+            }
+            $lines.Add([PSCustomObject]@{
+                Message = "  [NOT UPDATED] $($pkg.Id): $($pkg.Current) (Available: $($pkg.Available)) - Reason: $reason"
+                Color   = 'Yellow'
+            })
+        }
+    }
+
+    $status = if ($chocoNotUpdated -gt 0 -or $chocoExit -ne 0) { 'Warning' } else { 'OK' }
+    $notes = if ($chocoNotUpdated -gt 0) {
+        "Updated $chocoUpdated/$($eligibleBefore.Count), not updated: $chocoNotUpdated$modeSuffix (exit code: $chocoExit)"
+    } else {
+        "Updated $chocoUpdated/$($eligibleBefore.Count)$modeSuffix (exit code: $chocoExit)"
+    }
+
+    return [PSCustomObject]@{
+        Status = $status
+        Notes  = $notes
+        Lines  = $lines.ToArray()
+    }
+}
 
 # Run user-context tools BEFORE elevating so user-writable binaries never run as Admin
 if (-not (Test-IsAdmin) -and -not $NoElevate -and -not $ElevatedChild) {
@@ -331,22 +558,50 @@ if (-not (Test-IsAdmin) -and -not $NoElevate -and -not $ElevatedChild) {
         }
     }
 
+    $chocoUserInfo = Resolve-ChocoPath
+    if ($chocoUserInfo.Path -and -not (Test-IsProtectedPath -Path $chocoUserInfo.Path)) {
+        Write-Host "`n[User-Space] Updating user-installed Chocolatey packages..." -ForegroundColor Cyan
+        try {
+            $chocoUserResult = Invoke-ChocoUpdate -ChocoPath $chocoUserInfo.Path -UserSpace
+        } catch {
+            $chocoUserResult = [PSCustomObject]@{
+                Status = 'Failed'
+                Notes  = $_.Exception.Message
+                Lines  = @([PSCustomObject]@{
+                    Message = "  Chocolatey (user-space) warning: $($_.Exception.Message)"
+                    Color   = 'Yellow'
+                })
+            }
+        }
+        foreach ($entry in @($chocoUserResult.Lines)) {
+            if ($entry -and $entry.Message) {
+                $entryColor = if ($entry.Color) { [string]$entry.Color } else { 'Gray' }
+                Write-Host ([string]$entry.Message) -ForegroundColor $entryColor
+            }
+        }
+        if (-not (Test-Path -LiteralPath $logDir)) {
+            New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+        }
+        $chocoUserResult | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $chocoUserLog -Encoding UTF8 -ErrorAction SilentlyContinue
+    }
+
     $pyUserInfo = Resolve-SafeCommand -Name 'python'
     if ($pyUserInfo.Path -and -not (Test-IsProtectedPath -Path $pyUserInfo.Path)) {
         Write-Host "`n[User-Space] Updating user-installed pip..." -ForegroundColor Cyan
         try {
-            $pipBefore = (& $pyUserInfo.Path -m pip --version 2>$null)
-            if ($pipBefore -match 'pip\s+([^\s]+)') { $pipBefore = $matches[1] } else { $pipBefore = '' }
-            & $pyUserInfo.Path -m pip install --upgrade pip --quiet 2>$null
-            $pipAfter = (& $pyUserInfo.Path -m pip --version 2>$null)
-            if ($pipAfter -match 'pip\s+([^\s]+)') { $pipAfter = $matches[1] } else { $pipAfter = '' }
-
-            if ($pipBefore -and $pipAfter -and $pipBefore -ne $pipAfter) {
-                $utLines.Add("pip (user): $pipBefore -> $pipAfter")
-            } elseif ($pipAfter) {
-                $utLines.Add("pip (user): up to date ($pipAfter)")
+            $pipBefore = Get-PipVersion -PythonPath $pyUserInfo.Path
+            if ($pipBefore) {
+                & $pyUserInfo.Path -m pip install --upgrade pip --quiet 2>$null
+                $pipAfter = Get-PipVersion -PythonPath $pyUserInfo.Path
+                if ($pipAfter -and $pipBefore -ne $pipAfter) {
+                    $utLines.Add("pip (user): $pipBefore -> $pipAfter")
+                } elseif ($pipAfter) {
+                    $utLines.Add("pip (user): up to date ($pipAfter)")
+                } else {
+                    $utLines.Add("pip (user): checked ($pipBefore)")
+                }
             } else {
-                $utLines.Add('pip (user): checked')
+                $utLines.Add('pip (user): skipped (pip unavailable)')
             }
         } catch {
             $utLines.Add("pip (user) warning: $($_.Exception.Message)")
@@ -377,12 +632,12 @@ if (-not (Test-IsAdmin) -and -not $NoElevate -and -not $ElevatedChild) {
         try {
             $extBefore = @{}
             foreach ($line in (& $codeInfo.Path --list-extensions --show-versions 2>$null)) {
-                if ($line -match '^([^@]+)@(.+)$') { $extBefore[$matches[1]] = $matches[2] }
+                if ([string]$line -match '^([^@]+)@(.+)$') { $extBefore[$Matches[1]] = $Matches[2] }
             }
             & $codeInfo.Path --update-extensions
             $extAfter = @{}
             foreach ($line in (& $codeInfo.Path --list-extensions --show-versions 2>$null)) {
-                if ($line -match '^([^@]+)@(.+)$') { $extAfter[$matches[1]] = $matches[2] }
+                if ([string]$line -match '^([^@]+)@(.+)$') { $extAfter[$Matches[1]] = $Matches[2] }
             }
             $updatedExt = @()
             foreach ($k in $extAfter.Keys) {
@@ -762,50 +1017,54 @@ try {
         $excludedBefore = @($upgradeItems | Where-Object { $_.Excluded })
         $allowedBefore = @($upgradeItems | Where-Object { -not $_.Excluded })
 
-        $unpinnedExcluded = @()
         $excludedCount = $excludedBefore.Count
+        $firstPassIds = @()
         foreach ($item in $excludedBefore) {
+            $firstPassIds += $item.Id.ToLowerInvariant()
             Write-QuietPatchLog -Message "  [EXCLUDED] $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'Yellow'
             & $wingetPath pin add --id $item.Id --blocking --accept-source-agreements --disable-interactivity 2>$null | Out-Null
-            if ($LASTEXITCODE -ne 0) {
-                $unpinnedExcluded += $item.Id
-            }
         }
 
-        $mainExit = 0
         $updatedCount = 0
         $notUpdatedCount = 0
+        $pkgExitCodes = @{}
+        $ellipsisChar = [char]0x2026
 
         if ($allowedBefore.Count -eq 0) {
             Write-QuietPatchLog -Message '  All WinGet apps are already up to date.' -Color 'Gray'
         } else {
             Write-QuietPatchLog -Message "Found $($allowedBefore.Count) pending WinGet upgrade(s):" -Color 'White'
             foreach ($item in $allowedBefore) {
+                $firstPassIds += $item.Id.ToLowerInvariant()
                 Write-QuietPatchLog -Message "  [PENDING] $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'White'
             }
 
-            if ($unpinnedExcluded.Count -gt 0) {
-                # Safety fallback: upgrade non-excluded items one by one if pinning failed
-                Write-QuietPatchLog -Message "Upgrading $($allowedBefore.Count) allowed package(s) individually (fallback filter active)..." -Color 'Gray'
-                foreach ($item in $allowedBefore) {
-                    Write-QuietPatchLog -Message "Upgrading $($item.Name) [$($item.Id)]..." -Color 'White'
-                    & $wingetPath upgrade --id $item.Id --exact --silent --accept-package-agreements --accept-source-agreements --disable-interactivity --log $wingetLogFile
+            foreach ($item in $allowedBefore) {
+                $key = $item.Id.ToLowerInvariant()
+                $isTruncatedId = $item.Id.EndsWith($ellipsisChar)
+                $targetId = if ($isTruncatedId) { $item.Id.TrimEnd($ellipsisChar) } else { $item.Id }
+
+                Write-QuietPatchLog -Message "  Upgrading $($item.Name) [$($item.Id)] ($($item.Version) -> $($item.Available))..." -Color 'Gray'
+                $wgPkgArgs = @('upgrade', '--id', $targetId)
+                if (-not $isTruncatedId) {
+                    $wgPkgArgs += '--exact'
                 }
-            } else {
-                # Note: --log is only supported for single-package upgrades in winget, not with --all
-                $wgArgs = @(
-                    'upgrade', '--all',
+                if ($item.Source) {
+                    $wgPkgArgs += @('--source', $item.Source)
+                }
+                $wgPkgArgs += @(
                     '--silent',
                     '--accept-package-agreements',
                     '--accept-source-agreements',
-                    '--disable-interactivity'
+                    '--disable-interactivity',
+                    '--log', $wingetLogFile
                 )
                 if ($IncludeUnknown) {
-                    $wgArgs += '--include-unknown'
+                    $wgPkgArgs += '--include-unknown'
                 }
-                & $wingetPath @wgArgs
+                & $wingetPath @wgPkgArgs
+                $pkgExitCodes[$key] = $LASTEXITCODE
             }
-            $mainExit = $LASTEXITCODE
 
             $afterItems = @(Get-WingetUpgradeItem -WingetPath $wingetPath -IncludeUnknownFlag:$IncludeUnknown)
             $afterIds = @{}
@@ -818,23 +1077,25 @@ try {
                     Write-QuietPatchLog -Message "  [UPDATED] $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'Green'
                 } else {
                     $notUpdatedCount++
-                    Write-QuietPatchLog -Message "  [NOT UPDATED] $($item.Name) [$($item.Id)]: $($item.Version) (Available: $($item.Available))" -Color 'Yellow'
+                    $reason = Get-WingetExitReason -ExitCode $pkgExitCodes[$key]
+                    Write-QuietPatchLog -Message "  [NOT UPDATED] $($item.Name) [$($item.Id)]: $($item.Version) (Available: $($item.Available)) - Reason: $reason" -Color 'Yellow'
                 }
             }
         }
 
-        # Explicitly run msstore source pass too (with same exclusion protection)
-        $msItems = @(Get-WingetUpgradeItem -WingetPath $wingetPath -Source 'msstore')
+        # Explicitly run msstore source pass too (with same exclusion protection, skipping items already processed)
+        $msItems = @(Get-WingetUpgradeItem -WingetPath $wingetPath -Source 'msstore' | Where-Object {
+            $firstPassIds -notcontains $_.Id.ToLowerInvariant()
+        })
         $msExcluded = @($msItems | Where-Object { $_.Excluded })
-        $msUnpinned = @()
         foreach ($item in $msExcluded) {
             Write-QuietPatchLog -Message "  [EXCLUDED] (msstore) $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'Yellow'
             & $wingetPath pin add --id $item.Id --blocking --accept-source-agreements --disable-interactivity 2>$null | Out-Null
-            if ($LASTEXITCODE -ne 0) { $msUnpinned += $item.Id }
         }
         $msAllowed = @($msItems | Where-Object { -not $_.Excluded })
         $msUpdatedCount = 0
         $msNotUpdatedCount = 0
+        $msPkgExitCodes = @{}
         if ($msAllowed.Count -eq 0) {
             Write-QuietPatchLog -Message '  Microsoft Store (winget msstore): already up to date.' -Color 'Gray'
         } else {
@@ -842,12 +1103,26 @@ try {
             foreach ($item in $msAllowed) {
                 Write-QuietPatchLog -Message "  [PENDING] (msstore) $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'White'
             }
-            if ($msUnpinned.Count -gt 0) {
-                foreach ($item in $msAllowed) {
-                    & $wingetPath upgrade --id $item.Id --exact --source msstore --silent --accept-package-agreements --accept-source-agreements --disable-interactivity --log $wingetLogFile
+            foreach ($item in $msAllowed) {
+                $key = $item.Id.ToLowerInvariant()
+                $isTruncatedId = $item.Id.EndsWith($ellipsisChar)
+                $targetId = if ($isTruncatedId) { $item.Id.TrimEnd($ellipsisChar) } else { $item.Id }
+
+                Write-QuietPatchLog -Message "  Upgrading (msstore) $($item.Name) [$($item.Id)] ($($item.Version) -> $($item.Available))..." -Color 'Gray'
+                $msPkgArgs = @('upgrade', '--id', $targetId)
+                if (-not $isTruncatedId) {
+                    $msPkgArgs += '--exact'
                 }
-            } else {
-                & $wingetPath upgrade --all --source msstore --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+                $msPkgArgs += @(
+                    '--source', 'msstore',
+                    '--silent',
+                    '--accept-package-agreements',
+                    '--accept-source-agreements',
+                    '--disable-interactivity',
+                    '--log', $wingetLogFile
+                )
+                & $wingetPath @msPkgArgs
+                $msPkgExitCodes[$key] = $LASTEXITCODE
             }
             $msAfter = @(Get-WingetUpgradeItem -WingetPath $wingetPath -Source 'msstore')
             $msAfterIds = @{}
@@ -859,7 +1134,8 @@ try {
                     Write-QuietPatchLog -Message "  [UPDATED] (msstore) $($item.Name) [$($item.Id)]: $($item.Version) -> $($item.Available)" -Color 'Green'
                 } else {
                     $msNotUpdatedCount++
-                    Write-QuietPatchLog -Message "  [NOT UPDATED] (msstore) $($item.Name) [$($item.Id)]: $($item.Version) (Available: $($item.Available))" -Color 'Yellow'
+                    $reason = Get-WingetExitReason -ExitCode $msPkgExitCodes[$key]
+                    Write-QuietPatchLog -Message "  [NOT UPDATED] (msstore) $($item.Name) [$($item.Id)]: $($item.Version) (Available: $($item.Available)) - Reason: $reason" -Color 'Yellow'
                 }
             }
         }
@@ -867,14 +1143,12 @@ try {
         $totalUpdated = $updatedCount + $msUpdatedCount
         $totalNotUpdated = $notUpdatedCount + $msNotUpdatedCount
         $totalPending = $allowedBefore.Count + $msAllowed.Count
-        if ($mainExit -eq 0 -or $mainExit -eq -1978335189) {
-            if ($totalPending -eq 0) {
-                Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes "Already up to date (excluded: $excludedCount)"
-            } else {
-                Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes "Updated $totalUpdated/$totalPending, pending: $totalNotUpdated (excluded: $excludedCount)"
-            }
+        if ($totalPending -eq 0) {
+            Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes "Already up to date (excluded: $excludedCount)"
+        } elseif ($totalNotUpdated -eq 0) {
+            Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes "Updated $totalUpdated/$totalPending (excluded: $excludedCount)"
         } else {
-            Add-StepResult -Name $stepName -Status 'Warning' -Stopwatch $sw -Notes "Updated $totalUpdated/$totalPending, pending: $totalNotUpdated, exit $mainExit (excluded: $excludedCount)"
+            Add-StepResult -Name $stepName -Status 'Warning' -Stopwatch $sw -Notes "Updated $totalUpdated/$totalPending, not updated: $totalNotUpdated (excluded: $excludedCount)"
         }
     }
 } catch {
@@ -897,111 +1171,81 @@ try {
     Add-StepResult -Name $stepName -Status 'Failed' -Stopwatch $sw -Notes $_.Exception.Message
 }
 
-# 4. Chocolatey Packages (admin-protected choco.exe only when elevated)
+# 4. Chocolatey Packages (admin-protected choco.exe only when elevated; user-space ran pre-elevation)
 $stepName = 'Chocolatey Packages'
 Write-StepHeader -Name $stepName
 $sw = [Diagnostics.Stopwatch]::StartNew()
 try {
-    $chocoPath = $null
-    $chocoBlocked = $null
+    $userChocoHandled = $false
+    $userChocoStatus = 'OK'
+    $userChocoNotes = ''
+    $validConsoleColors = [Enum]::GetNames([ConsoleColor])
 
-    $chocoInfo = Resolve-SafeCommand -Name 'choco' -RequireProtected:$isAdmin
+    if (Test-Path -LiteralPath $chocoUserLog -PathType Leaf) {
+        $chocoUserData = $null
+        try {
+            $rawChocoJson = Get-Content -LiteralPath $chocoUserLog -Raw -ErrorAction Stop
+            if ($rawChocoJson) {
+                $chocoUserData = $rawChocoJson | ConvertFrom-Json -ErrorAction Stop
+            }
+        } catch {
+            Write-QuietPatchLog -Message "  Could not read user-space Chocolatey log: $($_.Exception.Message)" -Color 'Yellow'
+        }
+        Remove-Item -LiteralPath $chocoUserLog -Force -ErrorAction SilentlyContinue
+
+        if ($chocoUserData) {
+            $userChocoHandled = $true
+            $allowedStatuses = @('OK', 'Warning', 'Skipped', 'Failed')
+            $parsedStatus = [string]$chocoUserData.Status
+            $userChocoStatus = if ($allowedStatuses -contains $parsedStatus) { $parsedStatus } else { 'OK' }
+            $userChocoNotes = [string]$chocoUserData.Notes
+
+            foreach ($entry in @($chocoUserData.Lines)) {
+                if ($entry -and -not [string]::IsNullOrEmpty([string]$entry.Message)) {
+                    $entryColor = if ($entry.Color -and ($validConsoleColors -contains [string]$entry.Color)) {
+                        [string]$entry.Color
+                    } else {
+                        'Gray'
+                    }
+                    Write-QuietPatchLog -Message ([string]$entry.Message) -Color $entryColor
+                }
+            }
+        }
+    }
+
+    $chocoInfo = Resolve-ChocoPath -RequireProtected:$isAdmin
     if ($chocoInfo.Path) {
-        $chocoPath = $chocoInfo.Path
-    } elseif ($chocoInfo.BlockedPath) {
-        $chocoBlocked = $chocoInfo.BlockedPath
-    }
-
-    if (-not $chocoPath -and $env:ProgramData) {
-        $stdChoco = Join-Path -Path $env:ProgramData -ChildPath 'chocolatey\bin\choco.exe'
-        if (Test-Path -LiteralPath $stdChoco -PathType Leaf) {
-            if (-not $isAdmin -or (Test-IsProtectedPath -Path $stdChoco)) {
-                $chocoPath = $stdChoco
-            } else {
-                $chocoBlocked = $stdChoco
-            }
-        }
-    }
-
-    if (-not $chocoPath -and -not $chocoBlocked -and $env:LOCALAPPDATA) {
-        $userChoco = Join-Path -Path $env:LOCALAPPDATA -ChildPath 'UniGetUI\Chocolatey\bin\choco.exe'
-        if (Test-Path -LiteralPath $userChoco -PathType Leaf) {
-            if ($isAdmin) {
-                $chocoBlocked = $userChoco
-            } else {
-                $chocoPath = $userChoco
-            }
-        }
-    }
-
-    if (-not $chocoPath) {
-        if ($chocoBlocked) {
-            Write-QuietPatchLog -Message "  [SKIPPED - Security] Chocolatey at '$chocoBlocked' is writable by non-admin users and will not be executed as Administrator." -Color 'Yellow'
-            Add-StepResult -Name $stepName -Status 'Skipped' -Stopwatch $sw -Notes 'Blocked user-writable choco.exe while elevated'
-        } else {
-            Add-StepResult -Name $stepName -Status 'Skipped' -Stopwatch $sw -Notes 'choco not installed'
-        }
-    } else {
-        $chocoOutdatedBefore = @(& $chocoPath outdated -r 2>$null | ForEach-Object {
-            $parts = $_ -split '\|'
-            if ($parts.Count -ge 4) {
-                [PSCustomObject]@{
-                    Id        = $parts[0].Trim()
-                    Current   = $parts[1].Trim()
-                    Available = $parts[2].Trim()
-                    Pinned    = ($parts[3].Trim() -eq 'true')
-                }
-            }
-        })
-
-        $chocoExcept = @()
-        $eligibleBefore = @()
-        foreach ($pkg in $chocoOutdatedBefore) {
-            if ($script:ExcludedRegex -and ($pkg.Id -match $script:ExcludedRegex)) {
-                $chocoExcept += $pkg.Id
-                if ($pkg.Id -match '^[A-Za-z0-9._-]+$') {
-                    & $chocoPath pin add -n="$($pkg.Id)" 2>$null | Out-Null
-                }
-                Write-QuietPatchLog -Message "  [EXCLUDED] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)" -Color 'Yellow'
-            } elseif ($pkg.Pinned) {
-                Write-QuietPatchLog -Message "  [PINNED] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)" -Color 'Yellow'
-            } else {
-                $eligibleBefore += $pkg
-            }
-        }
-
-        if ($eligibleBefore.Count -eq 0) {
-            Write-QuietPatchLog -Message '  All Chocolatey packages are already up to date.' -Color 'Gray'
-            $exclText = if ($chocoExcept.Count -gt 0) { " (excluded: $($chocoExcept.Count))" } else { '' }
-            Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes "Already up to date$exclText"
-        } else {
-            foreach ($pkg in $eligibleBefore) {
-                Write-QuietPatchLog -Message "  [PENDING] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)" -Color 'White'
-            }
-            if ($chocoExcept.Count -gt 0) {
-                $exceptArg = "--except=$($chocoExcept -join ',')"
-                Write-QuietPatchLog -Message "Excluding Chocolatey packages: $($chocoExcept -join ', ')" -Color 'Yellow'
-                & $chocoPath upgrade all -y $exceptArg
-            } else {
-                & $chocoPath upgrade all -y
-            }
-            $chocoExit = $LASTEXITCODE
-
-            $chocoOutdatedAfter = @(& $chocoPath outdated -r 2>$null | ForEach-Object {
-                $parts = $_ -split '\|'
-                if ($parts.Count -ge 4) { $parts[0].Trim().ToLowerInvariant() }
-            })
-            $chocoUpdated = 0
-            foreach ($pkg in $eligibleBefore) {
-                if ($chocoOutdatedAfter -notcontains $pkg.Id.ToLowerInvariant()) {
-                    $chocoUpdated++
-                    Write-QuietPatchLog -Message "  [UPDATED] $($pkg.Id): $($pkg.Current) -> $($pkg.Available)" -Color 'Green'
+        $chocoResult = Invoke-ChocoUpdate -ChocoPath $chocoInfo.Path -UserSpace:(-not $isAdmin)
+        foreach ($entry in @($chocoResult.Lines)) {
+            if ($entry -and -not [string]::IsNullOrEmpty([string]$entry.Message)) {
+                $entryColor = if ($entry.Color -and ($validConsoleColors -contains [string]$entry.Color)) {
+                    [string]$entry.Color
                 } else {
-                    Write-QuietPatchLog -Message "  [NOT UPDATED] $($pkg.Id): $($pkg.Current) (Available: $($pkg.Available))" -Color 'Yellow'
+                    'Gray'
                 }
+                Write-QuietPatchLog -Message ([string]$entry.Message) -Color $entryColor
             }
-            Add-StepResult -Name $stepName -Status 'OK' -Stopwatch $sw -Notes "Updated $chocoUpdated/$($eligibleBefore.Count) (exit code: $chocoExit)"
         }
+
+        if ($userChocoHandled) {
+            $statusRank = @{ 'OK' = 0; 'Skipped' = 0; 'Warning' = 1; 'Failed' = 2 }
+            $finalStatus = if ($statusRank[$chocoResult.Status] -ge $statusRank[$userChocoStatus]) {
+                $chocoResult.Status
+            } else {
+                $userChocoStatus
+            }
+            $combinedNotes = (@($userChocoNotes, $chocoResult.Notes) | Where-Object { $_ }) -join '; '
+            Add-StepResult -Name $stepName -Status $finalStatus -Stopwatch $sw -Notes $combinedNotes
+        } else {
+            Add-StepResult -Name $stepName -Status $chocoResult.Status -Stopwatch $sw -Notes $chocoResult.Notes
+        }
+    } elseif ($userChocoHandled) {
+        Add-StepResult -Name $stepName -Status $userChocoStatus -Stopwatch $sw -Notes $userChocoNotes
+    } elseif ($chocoInfo.BlockedPath) {
+        Write-QuietPatchLog -Message "  [SKIPPED - Security] Chocolatey at '$($chocoInfo.BlockedPath)' is writable by non-admin users and will not be executed as Administrator. Run 'qpatch' from a normal (non-admin) terminal so user-space Chocolatey runs before elevation, or install system-wide Chocolatey in C:\ProgramData\chocolatey." -Color 'Yellow'
+        Add-StepResult -Name $stepName -Status 'Skipped' -Stopwatch $sw -Notes 'Blocked user-writable choco.exe while elevated'
+    } else {
+        Add-StepResult -Name $stepName -Status 'Skipped' -Stopwatch $sw -Notes 'choco not installed'
     }
 } catch {
     Add-StepResult -Name $stepName -Status 'Failed' -Stopwatch $sw -Notes $_.Exception.Message
@@ -1071,20 +1315,22 @@ try {
     # Python pip
     $pyInfo = Resolve-SafeCommand -Name 'python' -RequireProtected:$isAdmin
     if ($pyInfo.Path) {
-        $pipBefore = (& $pyInfo.Path -m pip --version 2>$null)
-        if ($pipBefore -match 'pip\s+([^\s]+)') { $pipBefore = $matches[1] } else { $pipBefore = '' }
-        & $pyInfo.Path -m pip install --upgrade pip --quiet 2>$null
-        $pipAfter = (& $pyInfo.Path -m pip --version 2>$null)
-        if ($pipAfter -match 'pip\s+([^\s]+)') { $pipAfter = $matches[1] } else { $pipAfter = '' }
-
-        if ($pipBefore -and $pipAfter -and $pipBefore -ne $pipAfter) {
-            Write-QuietPatchLog -Message "  [UPDATED] pip: $pipBefore -> $pipAfter" -Color 'Green'
-            $notes += "pip: $pipBefore -> $pipAfter"
-        } elseif ($pipAfter) {
-            Write-QuietPatchLog -Message "  pip: Already up to date ($pipAfter)" -Color 'Gray'
-            $notes += "pip: up to date ($pipAfter)"
+        $pipBefore = Get-PipVersion -PythonPath $pyInfo.Path
+        if ($pipBefore) {
+            & $pyInfo.Path -m pip install --upgrade pip --quiet 2>$null
+            $pipAfter = Get-PipVersion -PythonPath $pyInfo.Path
+            if ($pipAfter -and $pipBefore -ne $pipAfter) {
+                Write-QuietPatchLog -Message "  [UPDATED] pip: $pipBefore -> $pipAfter" -Color 'Green'
+                $notes += "pip: $pipBefore -> $pipAfter"
+            } elseif ($pipAfter) {
+                Write-QuietPatchLog -Message "  pip: Already up to date ($pipAfter)" -Color 'Gray'
+                $notes += "pip: up to date ($pipAfter)"
+            } else {
+                $notes += "pip checked ($pipBefore)"
+            }
         } else {
-            $notes += 'pip checked'
+            Write-QuietPatchLog -Message '  pip: skipped (pip unavailable)' -Color 'Gray'
+            $notes += 'pip: skipped'
         }
     } elseif ($pyInfo.BlockedPath -and ($userHandledText -notmatch 'pip \(user\)')) {
         Write-QuietPatchLog -Message "  [SKIPPED - Security] python at '$($pyInfo.BlockedPath)' is in a user-writable path and will not be executed as Administrator." -Color 'Yellow'
@@ -1133,12 +1379,12 @@ try {
         if ($codeInfo.Path) {
             $extBefore = @{}
             foreach ($line in (& $codeInfo.Path --list-extensions --show-versions 2>$null)) {
-                if ($line -match '^([^@]+)@(.+)$') { $extBefore[$matches[1]] = $matches[2] }
+                if ([string]$line -match '^([^@]+)@(.+)$') { $extBefore[$Matches[1]] = $Matches[2] }
             }
             & $codeInfo.Path --update-extensions
             $extAfter = @{}
             foreach ($line in (& $codeInfo.Path --list-extensions --show-versions 2>$null)) {
-                if ($line -match '^([^@]+)@(.+)$') { $extAfter[$matches[1]] = $matches[2] }
+                if ([string]$line -match '^([^@]+)@(.+)$') { $extAfter[$Matches[1]] = $Matches[2] }
             }
             $vsUpdated = 0
             foreach ($k in $extAfter.Keys) {
